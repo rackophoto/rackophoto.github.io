@@ -1,0 +1,20 @@
+<div class="viewer" data-viewer role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+    <div class="viewer__backdrop" data-v-backdrop></div>
+    <div class="viewer__stage" data-v-stage></div>
+    <div class="viewer__info">
+      <p class="viewer__count mono"><span data-v-index>01</span><span class="viewer__sep">/</span><span data-v-total>01</span></p>
+      <h2 class="viewer__title" data-v-title></h2>
+      <p class="viewer__meta mono" data-v-meta></p>
+      <p class="viewer__caption" data-v-caption></p>
+      <a class="viewer__link" data-v-link href="#" data-cursor="VIEW">View full project <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="viewer__nav">
+      <button class="viewer__btn" type="button" data-v-prev data-cursor="PREV"><span aria-hidden="true">←</span><span class="visually-hidden">Previous photo</span></button>
+      <button class="viewer__btn" type="button" data-v-next data-cursor="NEXT"><span aria-hidden="true">→</span><span class="visually-hidden">Next photo</span></button>
+    </div>
+    <button class="viewer__close" type="button" data-v-close data-cursor="CLOSE"><span class="mono">Close</span><span class="viewer__x" aria-hidden="true"></span></button>
+    <p class="visually-hidden" aria-live="polite" data-v-live></p>
+  </div>
+  <div class="curtain" aria-hidden="true"></div>
+  <script type="application/json" id="rp-data">{{DATA}}</script>
+  <script type="module" src="{{BASE}}assets/js/app.js"></script>

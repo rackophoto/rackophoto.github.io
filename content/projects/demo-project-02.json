@@ -1,0 +1,66 @@
+{
+  "title": "Demo Project 02",
+  "slug": "demo-project-02",
+  "published": true,
+  "demo": true,
+  "artist": "Artist / event name",
+  "venue": "Venue",
+  "location": "City",
+  "date": "",
+  "description": "Demo project with placeholder images. Replace or delete it in the CMS once you add your own work.",
+  "camera": "",
+  "layout": "editorial",
+  "order": 2,
+  "cover": "/media/demo/demo-02-01.jpg",
+  "photos": [
+    {
+      "image": "/media/demo/demo-02-01.jpg",
+      "alt": "",
+      "caption": "",
+      "featured": true,
+      "size": "auto"
+    },
+    {
+      "image": "/media/demo/demo-02-02.jpg",
+      "alt": "",
+      "caption": "",
+      "featured": true,
+      "size": "auto"
+    },
+    {
+      "image": "/media/demo/demo-02-03.jpg",
+      "alt": "",
+      "caption": "",
+      "featured": false,
+      "size": "auto"
+    },
+    {
+      "image": "/media/demo/demo-02-04.jpg",
+      "alt": "",
+      "caption": "",
+      "featured": false,
+      "size": "auto"
+    },
+    {
+      "image": "/media/demo/demo-02-05.jpg",
+      "alt": "",
+      "caption": "",
+      "featured": true,
+      "size": "auto"
+    },
+    {
+      "image": "/media/demo/demo-02-06.jpg",
+      "alt": "",
+      "caption": "",
+      "featured": false,
+      "size": "auto"
+    },
+    {
+      "image": "/media/demo/demo-02-07.jpg",
+      "alt": "",
+      "caption": "",
+      "featured": false,
+      "size": "auto"
+    }
+  ]
+}
