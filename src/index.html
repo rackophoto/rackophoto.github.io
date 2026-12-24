@@ -216,7 +216,7 @@ vec3 txt(sampler2D T,vec2 p,vec4 X,vec4 Y,out float halo){
   vec3 s=vec3(0);float j=hash(gl_FragCoord.xy)*6.28;
   for(int i=0;i<TXT;i++){float r=sqrt((float(i)+.5)/float(TXT))*b,a=float(i)*2.39996+j*.35;vec2 v=vec2(cos(a),sin(a))*r;
     s+=vec3(textureLod(T,u+v*k*1.12,lod).r,textureLod(T,u+v*k,lod).r,textureLod(T,u+v*k*.88,lod).r);}
-  float sh=1.-smoothstep(.002,.014,b*X.z);sh*=sh;s*=1.-sh*sh;      // kde je nápis ostrý, kreslí ho vrstva #txt
+  float sh=1.-smoothstep(.0012,.0055,b*X.z);s*=1.-pow(sh,14.);      // kde je nápis ostrý, kreslí ho vrstva #txt
   halo=0.;for(int i=0;i<HAL;i++){float a=float(i)*2.39996+j;halo+=textureLod(T,u+vec2(cos(a),sin(a))*k*(.03+.12*float(i)/float(HAL))/X.z,5.).r;}
   halo*=X.y/float(HAL);
   return s/float(TXT)*X.y;
@@ -416,17 +416,18 @@ function frame(now){
     /* ostré fotky: rovnaký obdĺžnik ako rozmazaná verzia, prelínajú sa podľa zaostrenia */
     const vid=new Set();
     for(const[k,F]of[[i,pn],[n,pf]]){const c=scenes[k];if(!c.quad||F[1][1]<.002)continue;
-      const[cx0,cy0,,ar]=F[0],full_=F[2],hp=Math.round(2*full_*H),wp=Math.round(hp*ar),im=ostra(c.ph,Math.max(hp,wp)),e=1-ss(.004,.03,F[1][2]);
+      const[cx0,cy0,,ar]=F[0],full_=F[2],hp=Math.round(2*full_*H),wp=Math.round(hp*ar),im=ostra(c.ph,Math.max(hp,wp)),e=1-ss(.003,.013,F[1][2]);
       if(!im)continue;vid.add(c.ph);const st=im.style,sc=F[0][2]/full_;
       st.width=wp+'px';st.height=hp+'px';st.left=Math.round(W/2+cx0*H-wp/2)+'px';st.top=Math.round(H/2-cy0*H-hp/2)+'px';
-      st.transform=sc>1.0002?`scale(${sc})`:'none';st.opacity=F[1][1]*e;st.visibility=e>.002?'visible':'hidden';F[1][1]*=1-Math.pow(e,6)}
+      st.transform=sc>1.0002?`scale(${sc})`:'none';st.opacity=F[1][1]*e;st.visibility=e>.002?'visible':'hidden';F[1][1]*=1-Math.pow(e,14)}
     for(const id in pic)if(pic[id].im&&!vid.has(id))pic[id].im.style.visibility='hidden';
     /* ostré nápisy */
     for(let k=0;k<texts.length;k++){const x=texts[k];if(!x)continue;const F=k==i?near:k==n?far:null,st=x.sv.style;
       if(!F||F[0][1]<.002){st.visibility='hidden';continue}
-      const[b,al,sc,wd]=F[0],[ux,uy,,fol]=F[1];let e=1-ss(.002,.014,b),mask='none';
-      if(fol&&b>.002){const inv=u=>u>=1?1:.5-Math.sin(Math.asin(1-2*u)/3),R0=(.03+.52*inv(.002/b))*H,R1=(.03+.52*inv(.014/b))*H;
-        const X=(W/2+mouse.x*H-(W/2-wd*H/2)).toFixed(1),Y=(H/2-mouse.y*H-(H/2-wd*x.as*H/2)).toFixed(1);e=1;mask=`radial-gradient(circle at ${X}px ${Y}px,#000 ${R0.toFixed(1)}px,transparent ${R1.toFixed(1)}px)`}
+      const[b,al,sc,wd]=F[0],[ux,uy,,fol]=F[1],cr=v=>1-ss(.0012,.0055,v);let e=cr(b),mask='none';
+      if(fol&&e<1){ // pri kurzore je ostro, ďalej presne toľko, koľko ešte nie je rozmazané: žiadny skok na konci
+        const X=(W/2+mouse.x*H-(W/2-wd*H/2)).toFixed(1),Y=(H/2-mouse.y*H-(H/2-wd*x.as*H/2)).toFixed(1),N=14;
+        mask=`radial-gradient(circle at ${X}px ${Y}px,${Array.from({length:N+1},(_,m)=>{const d=.56*Math.pow(m/N,1.3);return`rgba(0,0,0,${cr(b*ss(.03,.55,d)).toFixed(3)}) ${(d*H).toFixed(1)}px`}).join(',')})`;e=1}
       st.visibility=e>.002?'visible':'hidden';if(e<=.002)continue;
       st.width=wd*H+'px';st.height=wd*x.as*H+'px';st.left=W/2-ux*sc*H-wd*H/2+'px';st.top=H/2+uy*sc*H-wd*x.as*H/2+'px';
       st.transform=Math.abs(sc-1)>.0002?`scale(${sc})`:'none';st.opacity=al*e;st.maskImage=st.webkitMaskImage=mask}
