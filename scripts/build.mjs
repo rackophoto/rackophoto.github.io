@@ -2,7 +2,7 @@
    Spúšťa sa samo na GitHube po každom uložení. Ručne: npm install && npm run build */
 import fs from 'node:fs/promises';import path from 'node:path';import crypto from 'node:crypto';import os from 'node:os';
 import sharp from 'sharp';import exifr from 'exifr';
-const OUT='_site',CACHE='.cache/images',VER='1';
+const OUT='_site',CACHE='.cache/images',VER='2';
 const BASE=(process.env.BASE_PATH||'').replace(/\/$/,''),URL_=(process.env.SITE_URL||'http://localhost:8080').replace(/\/$/,'').replace(/^http:(?!\/\/localhost)/,'https:')+'/';
 const varuj=m=>console.log(`::warning::${m}`),json=async f=>JSON.parse(await fs.readFile(f,'utf8'));
 const html=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -24,6 +24,9 @@ async function fotka(p){
     const{width:w,height:hh}=big.info,xl=Math.max(w,hh)>1700;
     await sharp(big.data).resize(1600,1600,{fit:'inside',withoutEnlargement:true}).webp({quality:82}).toFile(`${CACHE}/${h}.webp`);
     if(xl)await sharp(big.data).webp({quality:84}).toFile(`${CACHE}/${h}-xl.webp`);
+    await sharp(big.data).resize(900,900,{fit:'inside',withoutEnlargement:true}).webp({quality:82}).toFile(`${CACHE}/${h}-m.webp`);
+    /* podklad pre rozmazanie: rozmery sú mocniny dvoch, zvládne ich každá grafika */
+    await sharp(big.data).flatten({background:'#000'}).resize(w>hh?1024:512,w>hh?512:1024,{fit:'fill'}).webp({quality:80}).toFile(`${CACHE}/${h}-t.webp`);
     const l=await sharp(big.data).flatten({background:'#000'}).resize(60).blur(2.2).jpeg({quality:80}).toBuffer();
     const e=await exifr.parse(buf,{pick:['FocalLength','FNumber','ExposureTime','ISO']}).catch(()=>null)||{},t=e.ExposureTime;
     const info=[e.FocalLength&&`${Math.round(e.FocalLength)} mm`,e.FNumber&&`f/${+(+e.FNumber).toFixed(1)}`,t&&(t<1?`1/${Math.round(1/t)} s`:`${+t.toFixed(1)} s`),e.ISO&&`ISO ${e.ISO}`].filter(Boolean).join(', ');
@@ -35,7 +38,7 @@ async function fotka(p){
     m={w,h:hh,xl:+xl,m:info,l:'data:image/jpeg;base64,'+l.toString('base64'),hue};
     await fs.writeFile(meta,JSON.stringify(m));
   }
-  await fs.copyFile(`${CACHE}/${h}.webp`,`${OUT}/img/${id}.webp`);if(m.xl)await fs.copyFile(`${CACHE}/${h}-xl.webp`,`${OUT}/img/${id}-xl.webp`);
+  for(const x of['','-m','-t'])await fs.copyFile(`${CACHE}/${h}${x}.webp`,`${OUT}/img/${id}${x}.webp`);if(m.xl)await fs.copyFile(`${CACHE}/${h}-xl.webp`,`${OUT}/img/${id}-xl.webp`);
   return{id,...m};
 }
 const daj=p=>{if(!hotove.has(p))hotove.set(p,fotka(p).catch(e=>{varuj(`Fotku ${p} sa nepodarilo načítať, preskakujem ju (${e.message})`);return null}));return hotove.get(p)};
