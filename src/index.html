@@ -217,7 +217,7 @@ vec3 txt(sampler2D T,vec2 p,vec4 X,vec4 Y,out float halo){
   for(int i=0;i<TXT;i++){float r=sqrt((float(i)+.5)/float(TXT))*b,a=float(i)*2.39996+j*.35;vec2 v=vec2(cos(a),sin(a))*r;
     s+=vec3(textureLod(T,u+v*k*1.12,lod).r,textureLod(T,u+v*k,lod).r,textureLod(T,u+v*k*.88,lod).r);}
   float sh=1.-smoothstep(.0012,.0055,b*X.z);s*=1.-pow(sh,14.);      // kde je nápis ostrý, kreslí ho vrstva #txt
-  halo=0.;for(int i=0;i<HAL;i++){float a=float(i)*2.39996+j;halo+=textureLod(T,u+vec2(cos(a),sin(a))*k*(.03+.12*float(i)/float(HAL))/X.z,5.).r;}
+  halo=0.;for(int i=0;i<HAL;i++){float a=float(i)*2.39996+j;halo+=textureLod(T,u+vec2(cos(a),sin(a))*k*(.03+.12*float(i)/float(HAL))/X.z,4.).r;}
   halo*=X.y/float(HAL);
   return s/float(TXT)*X.y;
 }
@@ -312,17 +312,29 @@ let U={},ok=false;
 /* Bez grafickej karty (všetko počíta procesor) sa svetlo počíta menším počtom vzoriek a v nižšom rozlíšení.
    Fotiek, nápisov a zrna sa to netýka, tie sú samostatné vrstvy. Na skúšku: pridaj do adresy ?lite */
 let lite=false;
-if(gl){const i=gl.getExtension('WEBGL_debug_renderer_info');lite=/basic render|swiftshader|llvmpipe|softpipe|software/i.test(i?gl.getParameter(i.UNMASKED_RENDERER_WEBGL):'')||/[?&]lite/.test(location.search)}
-if(gl){
+if(gl){const i=gl.getExtension('WEBGL_debug_renderer_info');lite=/basic render|swiftshader|llvmpipe|softpipe|software/i.test((i&&gl.getParameter(i.UNMASKED_RENDERER_WEBGL))||gl.getParameter(gl.RENDERER)||'')||/[?&]lite/.test(location.search)}
+let prog=null;
+function build(){
   const sh=(y,s)=>{const x=gl.createShader(y);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x};
-  const pr=gl.createProgram();
+  const pr=gl.createProgram(),def=lite?{OCT:2,TXT:8,TLOD:'2.',HAL:4,GLO:4,FOT:10,FLOD:'2.1'}:{OCT:4,TXT:20,TLOD:'3.2',HAL:10,GLO:8,FOT:26,FLOD:'3.4'};
   gl.attachShader(pr,sh(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3:-1,gl_VertexID==2?3:-1);gl_Position=vec4(p,0,1);}'));
-  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,$('fs').textContent.trim().replace('#version 300 es',m=>m+'\n'+Object.entries(lite?{OCT:2,TXT:8,TLOD:'2.',HAL:4,GLO:4,FOT:10,FLOD:'2.1'}:{OCT:4,TXT:20,TLOD:'3.2',HAL:10,GLO:8,FOT:26,FLOD:'3.4'}).map(([k,v])=>`#define ${k} ${v}`).join('\n'))));
-  gl.linkProgram(pr);ok=gl.getProgramParameter(pr,gl.LINK_STATUS);
-  if(ok){gl.useProgram(pr);gl.bindVertexArray(gl.createVertexArray());
-    for(const n of 'R M t f fr AS A0 B0 A1 B1 W0 W1 P0 P1 T0 T1 X0 X1 Y0 Y1 I0 I1 S0 S1 Q0 Q1 E0 E1'.split(' '))U[n]=gl.getUniformLocation(pr,n);
-    ['T0','T1','I0','I1','S0','S1'].forEach((n,i)=>gl.uniform1i(U[n],i));}
-}
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,$('fs').textContent.trim().replace('#version 300 es',m=>m+'\n'+Object.entries(def).map(([k,v])=>`#define ${k} ${v}`).join('\n'))));
+  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return false;
+  gl.useProgram(pr);if(prog)gl.deleteProgram(prog);else gl.bindVertexArray(gl.createVertexArray());prog=pr;
+  for(const n of 'R M t f fr AS A0 B0 A1 B1 W0 W1 P0 P1 T0 T1 X0 X1 Y0 Y1 I0 I1 S0 S1 Q0 Q1 E0 E1'.split(' '))U[n]=gl.getUniformLocation(pr,n);
+  ['T0','T1','I0','I1','S0','S1'].forEach((n,i)=>gl.uniform1i(U[n],i));return true}
+if(gl)ok=build();
+/* Textúra so zmenšeninami. Zmenšeniny si vyrábame sami: staré ovládače grafiky (Firefox na starom PC) vracali z generateMipmap
+   poškodené dáta. Rozmery sú mocniny dvoch a formát RGBA, to zvládne každá grafika. */
+function tex(src,w,h){
+  const x=gl.createTexture();gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,x);let from=src,l=0;
+  for(;;l++){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});
+    g.fillStyle='#000';g.fillRect(0,0,w,h);g.imageSmoothingQuality='high';g.drawImage(from,0,0,w,h);
+    gl.texImage2D(gl.TEXTURE_2D,l,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);from=c;
+    if(w==1&&h==1)break;w=Math.max(1,w>>1);h=Math.max(1,h>>1)}
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,l);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return x}
 if(!ok)document.documentElement.classList.add('nogl');else {$('praca').style.height=len*100+100+'vh';$('serie').style.marginTop='-50vh'}
 
 /* Nápis ako textúra, aby sa dal rozostriť ako objektívom */
@@ -333,23 +345,16 @@ function type(lines,TW){
   const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox',`0 0 ${c.width} ${c.height}`);
   x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font=F(fs);x.textBaseline='alphabetic';
   const top=c.height/2-lh*(lines.length-1)/2+fs*.35;let O=[0,0];
-  lines.forEach((s,i)=>{const w=x.measureText(s).width,l=(TW-w)/2,y=top+i*lh;x.fillText(s,l,y);const e=document.createElementNS('http://www.w3.org/2000/svg','text');e.setAttribute('x',l);e.setAttribute('y',y);e.setAttribute('font-size',fs);e.textContent=s;sv.append(e);
+  lines.forEach((s,i)=>{const w=x.measureText(s).width,l=(TW-w)/2,y=Math.round(top+i*lh);x.fillText(s,l,y);const e=document.createElementNS('http://www.w3.org/2000/svg','text');e.setAttribute('x',l);e.setAttribute('y',y);e.setAttribute('font-size',fs);e.textContent=s;sv.append(e);
     if(i==0&&s.startsWith('RACKO')){const a=x.measureText('RACK').width,b=x.measureText('RACKO').width;O=[(l+(a+b)/2)/TW-.5,-(y-fs*.35-c.height/2)/TW];}});
-  const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  const tx=tex(c,TW,2**Math.ceil(Math.log2(c.height)));
   $('txt').append(sv);return{tx,sv,as:c.height/TW,O,cap:fs*.7/TW};
 }
 /* Fotky: najprv malý náhľad zo súboru fotky.js, plná verzia sa dotiahne, keď sa k nej blížiš */
 const pic={};
-function tex(src,mip){const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB8,gl.RGB,gl.UNSIGNED_BYTE,src);
-  if(mip)gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return x}
-const small=()=>Promise.all(work.flatMap(w=>w.home).map(async id=>{const im=new Image();im.src=FOTKY[id].l;await im.decode();gl.activeTexture(gl.TEXTURE6);pic[id]={s:tex(im,true),ar:FOTKY[id].w/FOTKY[id].h,go:0};}));
+const small=()=>Promise.all(work.flatMap(w=>w.home).map(async id=>{const im=new Image();im.src=FOTKY[id].l;await im.decode();pic[id]={s:tex(im,64,64),ar:FOTKY[id].w/FOTKY[id].h,go:0};}));
 async function full(id){const o=pic[id];if(!o||o.go)return;o.go=1;
-  try{const r=await fetch(`img/${id}.webp`);if(!r.ok)throw r.status;const b=await createImageBitmap(await r.blob(),{resizeWidth:Math.min(FOTKY[id].w,700),resizeQuality:'high'});gl.activeTexture(gl.TEXTURE6);o.f=tex(b,true);b.close();rest=0}
+  try{const im=new Image();im.src=`img/${id}.webp`;await im.decode();const t=im.width>im.height;o.f=tex(im,t?1024:512,t?512:1024);rest=0}
   catch(e){console.warn('Fotka sa nenačítala',id,e);setTimeout(()=>o.go=0,4000)}}
 function ostra(id,css){let o=pic[id];const xl=FOTKY[id].xl&&css*(devicePixelRatio||1)>1560,u=`img/${id}${xl?'-xl':''}.webp`;
   if(o.u!=u){o.u=u;const im=new Image();im.alt='';im.src=u;im.decode().then(()=>{if(o.u!=u)return;o.im?.remove();o.im=im;$('pho').append(im)}).catch(()=>{if(o.u==u)setTimeout(()=>o.u='',4000)})}
@@ -362,9 +367,9 @@ let texts=[],tall=null,W=cv.clientWidth,H=cv.clientHeight,q=lite?.27:.8,rest=0;
 function size(){
   rest=0;W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*q);cv.height=Math.round(H*q);
   if(!ok)return;gl.viewport(0,0,cv.width,cv.height);
-  const n=W<H*.95;if(n!==tall){tall=n;const mx=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  const n=W<H*.95;if(n!==tall){tall=n;
     texts.forEach(x=>{if(x){gl.deleteTexture(x.tx);x.sv.remove()}});
-    texts=scenes.map((s,i)=>s.word?type(n?['RACKO','PHOTO']:['RACKOPHOTO'],Math.min(4096,mx)):s.t?type(n||s.t.join(' ').length>14?s.t:[s.t.join(' ')],2048):null);}
+    texts=scenes.map((s,i)=>s.word?type(n?['RACKO','PHOTO']:['RACKOPHOTO'],2048):s.t?type(n||s.t.join(' ').length>14?s.t:[s.t.join(' ')],1024):null);}
 }
 
 const mouse={x:.15,y:0,tx:.15,ty:0,seen:false};
@@ -409,8 +414,8 @@ function frame(now){
   const near=place(i,1,f),far=place(n,0,f),pn=frameOf(i,1,f),pf=frameOf(n,0,f);
 
   if(ok){
-    if(raw<.25)slow=slow*.97+(raw>.034?.03:0);
-    if(slow>.5&&q>.4&&T>1.5){q=Math.max(.4,q-.2);slow=0;size()}   // slabší stroj: svetlo v nižšom rozlíšení
+    if(raw<1){const k=Math.min(.2,raw*1.3);slow=slow*(1-k)+(raw>.034?k:0)}   // podiel pomalých snímok za poslednú chvíľu
+    if(slow>.6&&T>1.5&&!lite){if(q>.4)q=Math.max(.4,q-.2);else{lite=true;q=.27;if(!build())ok=false}slow=0;size()}   // slabší stroj: svetlo v nižšom rozlíšení, potom menej vzoriek
     rest=s>0&&y==scrollY&&y==yl&&!(scenes[i].ix&&(ix.j!=ix.want||ix.amb<.6))?rest+raw:0;yl=y;
     const paint=!(lite&&rest>1.5);if(paint)clock+=dt;               // v pokoji si procesor oddýchne
     /* ostré fotky: rovnaký obdĺžnik ako rozmazaná verzia, prelínajú sa podľa zaostrenia */
@@ -433,7 +438,7 @@ function frame(now){
       st.transform=Math.abs(sc-1)>.0002?`scale(${sc})`:'none';st.opacity=al*e;st.maskImage=st.webkitMaskImage=mask}
     const gr=Math.floor(now/1000*24);if(gr!=grain&&!calm){grain=gr;$('grain').style.transform=`translate(${Math.floor(Math.random()*256)-128}px,${Math.floor(Math.random()*256)-128}px)`}
     for(let k=Math.max(0,i-1);k<Math.min(scenes.length,i+4);k++)if(scenes[k].ph&&!scenes[k].ix)full(scenes[k].ph);
-    for(const id in pic){const o=pic[id];if(o.f&&!scenes.some((c,k)=>c.ph==id&&!c.ix&&k>i-5&&k<i+7)){gl.deleteTexture(o.f);o.f=null;o.go=0}} // vzdialené fotky uvoľní z pamäte
+    for(const id in pic){const o=pic[id];if(o.f&&!scenes.some((c,k)=>c.ph==id&&!c.ix&&k>i-5&&k<i+7)){gl.deleteTexture(o.f);o.f=null;o.go=0;o.im?.remove();o.im=null;o.u=''}} // vzdialené fotky uvoľní z pamäte
     const a=scenes[i],b=scenes[n],v3=(u,v)=>gl.uniform3fv(U[u],v),v4=(u,v)=>gl.uniform4fv(U[u],v);
     gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1f(U.AS,W/H);gl.uniform2f(U.M,mouse.x,mouse.y);
     gl.uniform1f(U.t,calm?4:clock);gl.uniform1f(U.f,f);gl.uniform1f(U.fr,calm?1:Math.floor(T*24)%97);
