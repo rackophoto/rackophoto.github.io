@@ -182,7 +182,7 @@ uniform vec4 X0,X1,Y0,Y1;      // X: blur, alpha, scale, plane width   Y: camera
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float ns(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);
   return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x),u.y);}
-float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<OCT;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
 float lum(vec2 p,vec4 w,vec4 q){
   float l=0.;
   if(w.x>0.)for(int i=0;i<5;i++){float k=float(i)-2.;vec2 d=p-vec2(q.x+k*q.w,.72);
@@ -202,30 +202,30 @@ vec3 txt(sampler2D T,vec2 p,vec4 X,vec4 Y,out float halo){
   vec2 q=p/X.z+Y.xy,k=vec2(1.,-1./Y.z)/X.w,u=q*k+.5;
   float b=X.x*mix(1.,smoothstep(.03,.55,length(p-M)),Y.w)/X.z;
   float base=max(0.,log2(tw/(X.w*X.z*R.y)));
-  float lod=max(base,log2(max(1.,b/X.w*tw/3.2)));
+  float lod=max(base,log2(max(1.,b/X.w*tw/TLOD)));
   vec3 s=vec3(0);float j=hash(gl_FragCoord.xy)*6.28;
-  for(int i=0;i<20;i++){float r=sqrt((float(i)+.5)/20.)*b,a=float(i)*2.39996+j*.35;vec2 v=vec2(cos(a),sin(a))*r;
+  for(int i=0;i<TXT;i++){float r=sqrt((float(i)+.5)/float(TXT))*b,a=float(i)*2.39996+j*.35;vec2 v=vec2(cos(a),sin(a))*r;
     s+=vec3(textureLod(T,u+v*k*1.12,lod).r,textureLod(T,u+v*k,lod).r,textureLod(T,u+v*k*.88,lod).r);}
-  halo=0.;for(int i=0;i<10;i++){float a=float(i)*2.39996+j;halo+=textureLod(T,u+vec2(cos(a),sin(a))*k*(.03+.012*float(i))/X.z,5.).r;}
-  halo*=.1*X.y;
-  return s/20.*X.y;
+  halo=0.;for(int i=0;i<HAL;i++){float a=float(i)*2.39996+j;halo+=textureLod(T,u+vec2(cos(a),sin(a))*k*(.03+.12*float(i)/float(HAL))/X.z,5.).r;}
+  halo*=X.y/float(HAL);
+  return s/float(TXT)*X.y;
 }
 vec3 tone(vec3 c){c=1.-exp(-c*1.75);return mix(c,c*c*(3.-2.*c),.55);}
 vec3 glow(sampler2D S,vec2 p,float ar){            // svetlo celej scény = silno rozostrená fotka
   float as=R.x/R.y;vec2 k=as>ar?vec2(1.,ar/as):vec2(as/ar,1.);
   vec2 u=vec2(p.x/as,-p.y)*k*.72+.5+.015*vec2(sin(t*.2),cos(t*.16));vec3 s=vec3(0);
-  for(int i=0;i<8;i++){float a=float(i)*2.39996;s+=texture(S,u+vec2(cos(a),sin(a))*sqrt(float(i)+.5)*.035).rgb;}
-  s/=8.;s/=max(1.,dot(s,vec3(.3,.6,.1))*2.4);return s*mix(vec3(1),s*1.6,.6)*(.55+.9*fbm(p*1.5+vec2(t*.03,-t*.04)));
+  for(int i=0;i<GLO;i++){float a=float(i)*2.39996;s+=texture(S,u+vec2(cos(a),sin(a))*sqrt((float(i)+.5)*8./float(GLO))*.035).rgb;}
+  s/=float(GLO);s/=max(1.,dot(s,vec3(.3,.6,.1))*2.4);return s*mix(vec3(1),s*1.6,.6)*(.55+.9*fbm(p*1.5+vec2(t*.03,-t*.04)));
 }
 vec4 shot(sampler2D I,vec2 p,vec4 Q,float b){      // fotka: farby ostávajú tak, ako ich autor upravil
   vec2 q=(p-Q.xy)/Q.z;                             // y -1..1
   if(b<.0012){vec2 u=vec2(q.x/Q.w,-q.y)*.5+.5;float px=2./(R.y*Q.z);
     vec2 e=smoothstep(vec2(1.+px*.5),vec2(1.-px*.5),abs(vec2(q.x/Q.w,q.y))+px*.5);return vec4(texture(I,u).rgb,1)*e.x*e.y;}
-  float th=float(textureSize(I,0).y),lod=max(log2(max(1.,b/Q.z*.5*th/3.4)),log2(max(1.,th/(2.*Q.z*R.y))));
+  float th=float(textureSize(I,0).y),lod=max(log2(max(1.,b/Q.z*.5*th/FLOD)),log2(max(1.,th/(2.*Q.z*R.y))));
   vec4 s=vec4(0);float j=hash(gl_FragCoord.xy)*2.;
-  for(int i=0;i<26;i++){float r=sqrt((float(i)+.5)/26.)*b/Q.z,a=float(i)*2.39996+j;vec2 v=q+vec2(cos(a),sin(a))*r;
+  for(int i=0;i<FOT;i++){float r=sqrt((float(i)+.5)/float(FOT))*b/Q.z,a=float(i)*2.39996+j;vec2 v=q+vec2(cos(a),sin(a))*r;
     vec2 u=vec2(v.x/Q.w,-v.y)*.5+.5;float in_=step(abs(v.x),Q.w)*step(abs(v.y),1.);s+=vec4(textureLod(I,u,lod).rgb,1)*in_;}
-  return s/26.;
+  return s/float(FOT);
 }
 vec3 base(vec2 p,vec2 pp,vec3 A,vec3 B,vec4 W,vec4 P,sampler2D S,vec4 Q,vec4 E,out float l){
   vec3 c=vec3(0);l=0.;
@@ -300,11 +300,15 @@ const words=[...$('line').children];
 
 const cv=$('gl'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
 let U={},ok=false;
+/* Bez grafickej karty (všetko počíta procesor) sa zapne odľahčený režim: menej vzoriek, nižšie rozlíšenie v pohybe,
+   a keď sa nič nehýbe, vykreslí sa jedna ostrá snímka a dosť. Na skúšku: pridaj do adresy ?lite */
+let lite=false;
+if(gl){const i=gl.getExtension('WEBGL_debug_renderer_info');lite=/basic render|swiftshader|llvmpipe|softpipe|software/i.test(i?gl.getParameter(i.UNMASKED_RENDERER_WEBGL):'')||/[?&]lite/.test(location.search)}
 if(gl){
   const sh=(y,s)=>{const x=gl.createShader(y);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x};
   const pr=gl.createProgram();
   gl.attachShader(pr,sh(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3:-1,gl_VertexID==2?3:-1);gl_Position=vec4(p,0,1);}'));
-  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,$('fs').textContent.trim()));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,$('fs').textContent.trim().replace('#version 300 es',m=>m+'\n'+Object.entries(lite?{OCT:2,TXT:8,TLOD:'2.',HAL:4,GLO:4,FOT:10,FLOD:'2.1'}:{OCT:4,TXT:20,TLOD:'3.2',HAL:10,GLO:8,FOT:26,FLOD:'3.4'}).map(([k,v])=>`#define ${k} ${v}`).join('\n'))));
   gl.linkProgram(pr);ok=gl.getProgramParameter(pr,gl.LINK_STATUS);
   if(ok){gl.useProgram(pr);gl.bindVertexArray(gl.createVertexArray());
     for(const n of 'R M t f fr A0 B0 A1 B1 W0 W1 P0 P1 T0 T1 X0 X1 Y0 Y1 I0 I1 S0 S1 Q0 Q1 E0 E1'.split(' '))U[n]=gl.getUniformLocation(pr,n);
@@ -337,7 +341,7 @@ const small=()=>Promise.all(work.flatMap(w=>w.home).map(async id=>{const im=new 
 async function full(id){const o=pic[id];if(!o||o.go)return;o.go=1;
   try{const r=await fetch(`img/${id}.webp`);if(!r.ok)throw r.status;const b=await createImageBitmap(await r.blob());gl.activeTexture(gl.TEXTURE6);o.f=tex(b,true);b.close();o.t=performance.now()}
   catch(e){console.warn('Fotka sa nenačítala',id,e);setTimeout(()=>o.go=0,4000)}}
-let texts=[],tall=null,W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,1.5),q=1,used=1;
+let texts=[],tall=null,W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,lite?1:1.5),q=lite?.4:1,used=q,rest=0;
 function size(){
   W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr*used);cv.height=Math.round(H*dpr*used);
   if(!ok)return;gl.viewport(0,0,cv.width,cv.height);
@@ -347,7 +351,7 @@ function size(){
 }
 
 const mouse={x:.15,y:0,tx:.15,ty:0,seen:false};
-let px=0,py=0,y=scrollY,t0=performance.now(),last=t0,slow=0,cx=0,cy=0;
+let frozen=false,yl=-1,px=0,py=0,y=scrollY,t0=performance.now(),last=t0,slow=0,cx=0,cy=0;
 function frame(now){
   requestAnimationFrame(frame);
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;
@@ -390,8 +394,12 @@ function frame(now){
   if(ok){
     /* slabší stroj: počas pohybu nižšie rozlíšenie, zaostrená fotka je vždy v plnom */
     if(raw<.25)slow=slow*.97+(raw>.034?.03:0);
-    if(slow>.6&&q>.6&&T>3){q=Math.max(.6,q-.2);slow=0}
-    const want=(scenes[i].quad&&f<.35)||(scenes[n].quad&&f>.55)?1:q;if(want!==used){used=want;size()}
+    if(slow>.5&&q>.45&&T>1.5){q=Math.max(.45,q-.2);slow=0}
+    const weak=q<.5,still=weak&&s>0&&y==scrollY&&y==yl&&!(scenes[i].ix&&(ix.j!=ix.want||ix.amb<.6));rest=still?rest+raw:0;yl=y;
+    const sharp=(scenes[i].quad&&f<.35)||(scenes[n].quad&&f>.55);
+    const want=weak?(rest>.18?1:q):sharp?1:q,paint=!(rest>.18&&used==1&&frozen&&want==1);
+    if(want!==used){used=want;size()}
+    frozen=rest>.18&&!(pic[scenes[i].ph]&&!pic[scenes[i].ph].f&&!scenes[i].ix);
     for(let k=Math.max(0,i-1);k<Math.min(scenes.length,i+4);k++)if(scenes[k].ph&&!scenes[k].ix)full(scenes[k].ph);
     for(const id in pic){const o=pic[id];if(o.f&&!scenes.some((c,k)=>c.ph==id&&!c.ix&&k>i-5&&k<i+7)){gl.deleteTexture(o.f);o.f=null;o.go=0}} // vzdialené fotky uvoľní z pamäte
     const a=scenes[i],b=scenes[n],v3=(u,v)=>gl.uniform3fv(U[u],v),v4=(u,v)=>gl.uniform4fv(U[u],v);
@@ -402,7 +410,7 @@ function frame(now){
     v4('Q0',pn[0]);v4('E0',pn[1]);v4('Q1',pf[0]);v4('E1',pf[1]);
     const any=pic[work[0].home[0]],pa=pic[a.ph]||any,pb=pic[b.ph]||any;
     [(texts[i]||texts[0]).tx,(texts[n]||texts[0]).tx,pa.f||pa.s,pb.f||pb.s,pa.s,pb.s].forEach((x,u)=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,x)});
-    gl.drawArrays(gl.TRIANGLES,0,3);
+    if(paint)gl.drawArrays(gl.TRIANGLES,0,3);
   }
 
   $('cue').style.opacity=1-ss(.02,.16,pi);
@@ -425,7 +433,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){
     $('cur').classList.toggle('big',!!a&&!l);$('cur').classList.toggle('lab',!!l);if(l)$('cur').querySelector('b').textContent=l;});
   document.documentElement.addEventListener('pointerleave',()=>$('cur').classList.remove('on'));
 }
-addEventListener('resize',size);
+addEventListener('resize',()=>{frozen=false;size()});
 
 /* séria a prehliadač fotiek */
 let cur=0,list=[],at=0;const D=$('ser'),src=(id,xl)=>`img/${id}${xl&&FOTKY[id].xl?'-xl':''}.webp`;
