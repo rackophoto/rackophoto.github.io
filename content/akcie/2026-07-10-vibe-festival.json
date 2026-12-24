@@ -1,0 +1,81 @@
+{
+  "nazov": "Vibe Festival",
+  "zobrazit": true,
+  "poradie": 20,
+  "miesto": "Šírava",
+  "datum": "2026-07-10",
+  "datum_do": "2026-07-11",
+  "interpreti": [
+    {
+      "interpret": "raphael",
+      "fotky": [
+        "/media/raphael/raphael-008.jpg",
+        "/media/raphael/raphael-003.jpg",
+        "/media/raphael/raphael-002.jpg",
+        "/media/raphael/raphael-001.jpg",
+        "/media/raphael/raphael-005.jpg",
+        "/media/raphael/raphael-004.jpg",
+        "/media/raphael/raphael-007.jpg",
+        "/media/raphael/raphael-006.jpg"
+      ]
+    },
+    {
+      "interpret": "ptk",
+      "fotky": [
+        "/media/ptk/ptk-001.jpg",
+        "/media/ptk/ptk-002.jpg",
+        "/media/ptk/ptk-004.jpg",
+        "/media/ptk/ptk-003.jpg"
+      ]
+    },
+    {
+      "interpret": "ben-cristovao",
+      "fotky": [
+        "/media/ben/ben-004.jpg",
+        "/media/ben/ben-001.jpg",
+        "/media/ben/ben-006.jpg",
+        "/media/ben/ben-005.jpg",
+        "/media/ben/ben-002.jpg",
+        "/media/ben/ben-003.jpg",
+        "/media/ben/ben-008.jpg",
+        "/media/ben/ben-007.jpg",
+        "/media/ben/ben-009.jpg"
+      ]
+    },
+    {
+      "interpret": "nik-tendo",
+      "fotky": [
+        "/media/nik/nik-001.jpg",
+        "/media/nik/nik-002.jpg",
+        "/media/nik/nik-005.jpg",
+        "/media/nik/nik-003.jpg",
+        "/media/nik/nik-004.jpg",
+        "/media/nik/nik-006.jpg",
+        "/media/nik/nik-007.jpg"
+      ]
+    },
+    {
+      "interpret": "porsche-boy-a-wen",
+      "fotky": [
+        "/media/porsche/porsche-001.jpg",
+        "/media/porsche/porsche-003.jpg",
+        "/media/porsche/porsche-002.jpg",
+        "/media/porsche/porsche-005.jpg",
+        "/media/porsche/porsche-006.jpg",
+        "/media/porsche/porsche-004.jpg",
+        "/media/porsche/porsche-007.jpg",
+        "/media/porsche/porsche-008.jpg"
+      ]
+    }
+  ],
+  "ostatne": [],
+  "uvod": [
+    "/media/raphael/raphael-002.jpg",
+    "/media/ptk/ptk-004.jpg",
+    "/media/porsche/porsche-007.jpg"
+  ],
+  "rozlozenie": "b",
+  "orez": "hore",
+  "farba": "#1d86a8",
+  "napis": ""
+}

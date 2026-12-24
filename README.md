@@ -5,19 +5,31 @@ Web: https://rackophoto.sk
 
 Po každom uložení sa web sám prerobí, zvyčajne do pár minút. Priebeh vidíš na GitHube v záložke **Actions**: zelená = hotovo, červená = niečo sa nepodarilo a na webe ostala predošlá verzia.
 
-## Pridať interpreta
-1. Vľavo klikni na **Série (interpreti)** a pridaj nový záznam.
-2. Vyplň **Meno**, **Akciu a miesto** a **Dátum**.
-3. **Poradie:** série majú čísla 10, 20, 30. Číslo 25 ju vloží medzi druhú a tretiu.
-4. Do **Všetky fotky v sérii** nahraj fotky, môžeš viac naraz.
-5. Vo **Fotky na úvodnej stránke** vyber 1 až 3. Z prvej vznikne farebné svetlo za menom, preto vyber farebnú.
-6. Ulož. Animácia, farby, galéria a údaje z foťáka sa doplnia samy.
+## Ako je to usporiadané
+- **Akcie:** sem nahrávaš fotky, ku každému interpretovi zvlášť.
+- **Interpreti:** zoznam mien. Fotky sa k nim doplnia samé z akcií, nikdy ich nenahrávaš dvakrát.
+
+## Pridať akciu
+1. Ak na akcii bol niekto nový, najprv ho pridaj v časti **Interpreti**. Stačí meno.
+2. V časti **Akcie** pridaj nový záznam a vyplň **Názov**, **Miesto** a **Dátum**. **Posledný deň** vyplň len pri viacdňovej akcii.
+3. V **Interpreti na akcii a ich fotky** pridaj položku, vyber interpreta a nahraj jeho fotky. Zopakuj pre každého.
+4. Do **Atmosféra** daj fotky bez konkrétneho interpreta: publikum, pódium, zákulisie.
+5. Vo **Fotky na úvodnej stránke** vyber 1 až 3. Z prvej vznikne farebné svetlo za názvom, preto vyber farebnú.
+6. **Poradie:** akcie majú čísla 10, 20, 30. Číslo 15 ju vloží medzi prvú a druhú.
+7. Ulož. Animácia, záložky, farby aj údaje z foťáka sa doplnia samy.
+
+Akcia aj interpret sa na webe ukážu, až keď majú aspoň jednu fotku.
 
 ## Upraviť, skryť, vymazať
-- **Zmena:** otvor sériu, uprav a ulož.
-- **Skryť:** vypni **Zobraziť na webe**. Nič sa nevymaže.
-- **Vymazať:** vymaž záznam série. Fotky ostanú v časti **Media**, odtiaľ ich vymažeš zvlášť.
-- **Texty, e-mail, Instagram:** časť **Texty a kontakt**.
+- **Zmena:** otvor záznam, uprav a ulož.
+- **Skryť:** vypni **Zobraziť na webe**. Skrytá akcia zmizne aj s fotkami, skrytý interpret zmizne aj z akcií. Nič sa nevymaže.
+- **Vymazať:** vymaž záznam. Fotky ostanú v časti **Media**, odtiaľ ich vymažeš zvlášť. Keď vymažeš interpreta, ktorý je pri nejakej akcii, jeho fotky sa presunú do Atmosféry.
+- **Čo sa ukáže ako prvé** (akcie alebo interpreti), **texty, e-mail, Instagram:** časť **Texty a kontakt**.
+
+## Odkazy na poslanie
+- `rackophoto.sk/#akcie` zoznam akcií
+- `rackophoto.sk/#interpreti` zoznam interpretov
+- `rackophoto.sk/#akcia-vibe-festival` konkrétna akcia, rovnako `#interpret-raphael`
 
 ## Fotky
 - JPG s dlhšou stranou okolo 2500 px. Nenahrávaj RAW ani plné rozlíšenie.

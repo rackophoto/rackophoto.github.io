@@ -1,4 +1,4 @@
-/* Poskladá web: content/ (texty a série) + media/ (fotky) + src/ (vzhľad) -> _site/
+/* Poskladá web: content/ (akcie, interpreti, texty) + media/ (fotky) + src/ (vzhľad) -> _site/
    Spúšťa sa samo na GitHube po každom uložení. Ručne: npm install && npm run build */
 import fs from 'node:fs/promises';import path from 'node:path';import crypto from 'node:crypto';import os from 'node:os';
 import sharp from 'sharp';import exifr from 'exifr';
@@ -51,23 +51,51 @@ const napis=(rucne,meno)=>{const u=s=>s.trim().toLocaleUpperCase('sk');if(rucne?
   const s=meno.trim().split(/\s+/);if(s.length<2)return[u(meno)];
   return s.slice(1).map((_,i)=>[s.slice(0,i+1).join(' '),s.slice(i+1).join(' ')]).sort((a,b)=>Math.max(...a.map(x=>x.length))-Math.max(...b.map(x=>x.length)))[0].map(u)};
 
-const web=await json('content/web.json'),SERIE=[],FOTKY={},kluce=new Set();
-const subory=(await fs.readdir('content/serie')).filter(f=>f.endsWith('.json')),zdroj=[];
-for(const f of subory){try{zdroj.push({f,...await json('content/serie/'+f)})}catch(e){varuj(`Séria ${f} sa nedá prečítať, preskakujem ju`)}}
+const web=await json('content/web.json'),FOTKY={};
 const cislo=x=>x===''||x==null||isNaN(x)?1e9:+x;
-zdroj.sort((a,b)=>cislo(a.poradie)-cislo(b.poradie)||String(b.datum||'').localeCompare(String(a.datum||''))||a.f.localeCompare(b.f));
-for(const s of zdroj){
-  if(s.zobrazit===false)continue;
-  if(!s.meno?.trim()){varuj(`Séria ${s.f} nemá meno, preskakujem ju`);continue}
-  const f=await viac([...new Set(pole(s.fotky))]);let home=await viac(pole(s.uvod).slice(0,3));
-  if(!f.length&&!home.length){varuj(`Séria ${s.meno} nemá žiadnu fotku, na webe nebude`);continue}
-  if(!f.length)f.push(...home);if(!home.length)home=f.slice(0,2);
-  for(const{id,hue,...x}of[...f,...home])FOTKY[id]=x;
-  let k=slug(s.meno)||'seria';while(kluce.has(k))k+='-2';kluce.add(k);
-  const[a,b]=farby(s.farba,home[0].hue);
-  SERIE.push({k,t:napis(s.napis,s.meno),n:s.meno.trim().replace(/ (a|i|v|z|s|k|o|u|&) /gi,' $1\u00a0'),e:(s.akcia||'').trim(),d:datum(s.datum),a,b,home:home.map(x=>x.id),o:s.orez||'dole',v:Math.max(0,'abcd'.indexOf(s.rozlozenie||'abcd'[SERIE.length%4])),f:f.map(x=>x.id)});
-}
-if(!SERIE.length){console.log('::error::Na webe by nebola žiadna séria. Nechávam zverejnenú predošlú verziu.');process.exit(1)}
+async function zlozka(d,meno){const out=[];
+  for(const f of(await fs.readdir('content/'+d).catch(()=>[])).filter(f=>f.endsWith('.json'))){
+    try{const z={f:f.slice(0,-5),...await json(`content/${d}/${f}`)};if(!z[meno]?.trim()){varuj(`Záznam ${d}/${f} nemá vyplnený názov, preskakujem ho`);continue}out.push(z)}
+    catch{varuj(`Záznam ${d}/${f} sa nedá prečítať, preskakujem ho`)}}
+  return out.sort((a,b)=>cislo(a.poradie)-cislo(b.poradie)||String(b.datum||'').localeCompare(String(a.datum||''))||a.f.localeCompare(b.f))}
+/* 10. – 11. júla 2026 */
+const rozsah=(a,b)=>{const x=datum(a),y=datum(b);if(!x||!y||b<=a)return x;const[p,q]=[x.split(' '),y.split(' ')];
+  return(p[2]!=q[2]?x:p[1]!=q[1]?`${p[0]} ${p[1]}`:p[0])+' – '+y};
+const spoj=s=>s.trim().replace(/ (a|i|v|z|s|k|o|u|&) /gi,' $1\u00a0'),uniq=a=>[...new Set(a)];
+const zI=await zlozka('interpreti','meno'),zA=(await zlozka('akcie','nazov')).filter(a=>a.zobrazit!==false);
+const klucuj=(z,meno)=>{const n={},kl=new Set();for(const s of z)n[slug(s[meno])]=(n[slug(s[meno])]||0)+1;
+  for(const s of z){let k=slug(s[meno])||'bez-nazvu';if(n[k]>1&&s.datum)k+='-'+s.datum.slice(0,4);while(kl.has(k))k+='-2';kl.add(k);s.k=k}};
+klucuj(zI,'meno');klucuj(zA,'nazov');
+/* ten istý festival viac rokov: pri interpretovi ho odlíši rok */
+for(const a of zA){const r=(a.datum||'').slice(0,4);a.nz=a.nazov.trim()+(r&&!a.nazov.includes(r)&&zA.filter(b=>slug(b.nazov)==slug(a.nazov)).length>1?' '+r:'')}
+/* odkaz na interpreta: podľa názvu súboru, pre istotu aj podľa cesty alebo mena */
+const najdi=x=>{const v=slug(path.parse(String(x||'')).name);return v&&zI.find(i=>i.f==v||i.k==v||slug(i.f)==v)};
+const idcka=async l=>uniq((await viac(uniq(pole(l)))).map(({id,hue,...x})=>{FOTKY[id]=x;HUE[id]=hue;return id})),HUE={};
+for(const a of zA){a.s=[];
+  for(const r of Array.isArray(a.interpreti)?a.interpreti:[]){const i=najdi(r?.interpret);
+    if(!r?.interpret&&!pole(r?.fotky).length)continue;
+    if(!i)varuj(`Akcia ${a.nazov}: interpret „${r?.interpret||'nevybraný'}“ neexistuje, jeho fotky dávam do Atmosféry`);
+    if(i?.zobrazit===false)continue;const f=await idcka(r?.fotky);if(!f.length)continue;
+    const g=i&&a.s.find(g=>g.i==i);if(g)g.f=uniq([...g.f,...f]);else a.s.push({i,f})}
+  const o=await idcka(a.ostatne),bez=a.s.filter(g=>!g.i).flatMap(g=>g.f);a.s=a.s.filter(g=>g.i);
+  if(o.length+bez.length)a.s.push({f:uniq([...o,...bez])})}
+/* spoločný tvar pre akciu aj interpreta. g = skupiny fotiek (záložky): pri akcii interpreti, pri interpretovi akcie */
+async function karta(s,meno,poradie,skup,x){
+  let f=uniq(skup.flatMap(g=>g.f)),home=await idcka(pole(s.uvod).slice(0,3));if(!f.length)return null;
+  if(!home.length)home=uniq([...skup.map(g=>g.f[0]),...f]).slice(0,2);
+  if(meno=='nazov')f=uniq([...home.filter(id=>f.includes(id)),...f]);   // celá akcia začína fotkami z úvodu
+  const[a,b]=farby(s.farba,HUE[home[0]]);
+  return{k:s.k,t:napis(s.napis,s[meno]),n:spoj(s[meno]),...x,a,b,home,o:s.orez||'dole',v:Math.max(0,'abcd'.indexOf(s.rozlozenie||'abcd'[poradie%4])),g:skup.map(g=>({n:g.n,k:g.k,f:g.f})),f}}
+const AKCIE=[],INTERPRETI=[];
+for(const a of zA){const kt=await karta(a,'nazov',AKCIE.length,a.s.map(g=>({n:g.i?spoj(g.i.meno):'Atmosféra',k:g.i?.k||'',f:g.f})),{e:(a.miesto||'').trim(),d:rozsah(a.datum,a.datum_do)});
+  if(kt)AKCIE.push(kt);else varuj(`Akcia ${a.nazov} nemá žiadnu fotku, na webe zatiaľ nebude`)}
+for(const i of zI){if(i.zobrazit===false)continue;
+  const na=zA.filter(a=>a.s.some(g=>g.i==i)).sort((a,b)=>String(b.datum||'').localeCompare(String(a.datum||''))),o=await idcka(i.ostatne);
+  const sk=na.map(a=>({n:spoj(a.nz),k:a.k,f:a.s.find(g=>g.i==i).f}));if(o.length)sk.push({n:sk.length?'Mimo akcií':'',k:'',f:o});
+  const kt=await karta(i,'meno',INTERPRETI.length,sk,na.length==1?{e:[na[0].nz,na[0].miesto].map(x=>(x||'').trim()).filter(Boolean).join(', '),d:rozsah(na[0].datum,na[0].datum_do)}:{e:na.map(a=>a.nz).join(', '),d:''});
+  if(kt)INTERPRETI.push(kt);else varuj(`Interpret ${i.meno} zatiaľ nemá žiadnu fotku, na webe ešte nebude`)}
+if(!AKCIE.length||!INTERPRETI.length){console.log('::error::Na webe by nebola žiadna akcia alebo žiadny interpret. Nechávam zverejnenú predošlú verziu.');process.exit(1)}
+const PRVE=web.prve=='interpreti'?'interpreti':'akcie';
 
 /* ---- písmo, texty, stránky ---- */
 await fs.mkdir(OUT+'/fonts');let css='';
@@ -75,18 +103,18 @@ for(const w of[400,500,600])for(const[s,r]of[['latin-ext','U+0100-02FF,U+1E00-1E
   const n=`jost-${s}-${w}-normal.woff2`;await fs.copyFile('node_modules/@fontsource/jost/files/'+n,`${OUT}/fonts/${n}`);
   css+=`@font-face{font-family:Jost;font-weight:${w};font-display:swap;src:url(${n}) format("woff2");unicode-range:${r}}\n`}
 await fs.writeFile(OUT+'/fonts/jost.css',css);
-const data=`/* Vyrobené automaticky, neupravovať. */\nconst FOTKY=${JSON.stringify(FOTKY)};\nconst SERIE=${JSON.stringify(SERIE)};\n`;
+const data=`/* Vyrobené automaticky, neupravovať. */\nconst FOTKY=${JSON.stringify(FOTKY)};\nconst AKCIE=${JSON.stringify(AKCIE)};\nconst INTERPRETI=${JSON.stringify(INTERPRETI)};\nconst PRVE='${PRVE}';\n`;
 await fs.writeFile(OUT+'/data.js',data);
-const zd=pole(web.zdielanie)[0],og=(zd&&await daj(zd))||{id:SERIE[0].home[0]};
+const zd=pole(web.zdielanie)[0],og=(zd&&await daj(zd))||{id:(PRVE=='akcie'?AKCIE:INTERPRETI)[0].home[0]};
 await sharp(`${OUT}/img/${og.id}.webp`).resize(1200,630,{fit:'cover',position:'attention'}).jpeg({quality:84}).toFile(OUT+'/zdielanie.jpg');
 const v={...web,instagram:String(web.instagram||'').trim().replace(/^.*instagram\.com\//i,'').replace(/^@|\/.*$/g,'')},rok=new Date().getFullYear();
 const T=Object.fromEntries(Object.entries(v).map(([k,x])=>[k,html(x)]));
 T.onas_nadpis=(T.onas_nadpis||'').replace(/ (zo|z|v|vo|na|a|s|so|k|o) /g,' $1&nbsp;');T.onas_text=(T.onas_text||'').trim().replace(/\n+/g,'<br>');
 Object.assign(T,{email_wbr:(T.email||'').replace('@','<wbr>@'),url:URL_,obrazok:'zdielanie.jpg',rok,base:BASE,verzia:crypto.createHash('sha1').update(data).digest('hex').slice(0,8),
-  zoznam:SERIE.map(s=>`<li>${html(s.n)}${s.e?', '+html(s.e):''}</li>`).join('')});
+  zoznam:[...AKCIE,...INTERPRETI].map(s=>`<li>${html(s.n)}${s.e?', '+html(s.e):''}</li>`).join('')});
 for(const f of['index.html','404.html'])await fs.writeFile(`${OUT}/${f}`,(await fs.readFile('src/'+f,'utf8')).replace(/\{\{(\w+)\}\}/g,(_,k)=>T[k]??''));
 await fs.copyFile('src/favicon.svg',OUT+'/favicon.svg');
 await fs.writeFile(OUT+'/robots.txt',`User-agent: *\nAllow: /\nSitemap: ${URL_}sitemap.xml\n`);
 await fs.writeFile(OUT+'/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${URL_}</loc></url></urlset>\n`);
 await fs.writeFile(OUT+'/.nojekyll','');
-console.log(`Hotovo: ${SERIE.length} sérií, ${Object.keys(FOTKY).length} fotiek`);for(const s of SERIE)console.log(` ${s.n}: ${s.f.length}, záblesk ${s.a}, úvod ${s.home.length}`);
+console.log(`Hotovo: ${AKCIE.length} akcií, ${INTERPRETI.length} interpretov, ${Object.keys(FOTKY).length} fotiek`);for(const s of[...AKCIE,...INTERPRETI])console.log(` ${s.n} (${s.e}; ${s.d}): ${s.f.length} = ${s.g.map(g=>g.n+' '+g.f.length).join(', ')}`);

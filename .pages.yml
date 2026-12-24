@@ -6,53 +6,80 @@ media:
   rename: safe
 
 content:
-  - name: serie
-    label: Série (interpreti)
+  - name: akcie
+    label: Akcie
     type: collection
-    path: content/serie
+    path: content/akcie
     format: json
-    filename: "{primary}.json"
+    filename: "{datum}-{primary}.json"
     view:
-      primary: meno
-      fields: [meno, akcia, datum, poradie, zobrazit]
-      sort: [poradie, datum, meno]
-      search: [meno, akcia]
+      primary: nazov
+      fields: [nazov, miesto, datum, poradie, zobrazit]
+      sort: [poradie, datum, nazov]
+      search: [nazov, miesto]
       default: { sort: poradie, order: asc }
     fields:
-      - name: meno
-        label: Meno interpreta
+      - name: nazov
+        label: Názov akcie
         type: string
         required: true
-        description: "Napríklad: Calin"
-      - name: zobrazit
-        label: Zobraziť na webe
-        type: boolean
-        default: true
-        description: Vypni, ak chceš sériu skryť bez vymazania.
-      - name: poradie
-        label: Poradie na webe
-        type: number
-        description: "Menšie číslo je vyššie. Série majú 10, 20, 30, takže medzi ne vložíš novú napríklad číslom 25. Prázdne = na koniec."
-      - name: akcia
-        label: Akcia a miesto
+        description: "Napríklad: Vibe Festival"
+      - name: miesto
+        label: Miesto
         type: string
-        description: "Napríklad: Vibe Festival, Šírava"
+        description: "Napríklad: Šírava"
       - name: datum
         label: Dátum
         type: date
-      - name: fotky
-        label: Všetky fotky v sérii
-        type: image
         required: true
-        description: "Môžeš nahrať viac naraz. JPG s dlhšou stranou okolo 2500 px. Poradie tu = poradie na webe."
+        default: ""
+      - name: datum_do
+        label: Posledný deň (len pri viacdňovej akcii)
+        type: date
+        default: ""
+      - name: interpreti
+        label: Interpreti na akcii a ich fotky
+        type: object
+        description: "Jedna položka = jeden interpret. Fotky sa samé ukážu pri akcii aj pri interpretovi, nahrávaš ich len raz. Poradie položiek = poradie na webe."
+        list:
+          collapsible: { collapsed: true, summary: "{index}. {interpret}" }
+        fields:
+          - name: interpret
+            label: Interpret
+            type: reference
+            required: true
+            description: "Ak tu ešte nie je, najprv ho pridaj v časti Interpreti."
+            options:
+              collection: interpreti
+              value: "{basename}"
+              label: "{fields.meno}"
+              search: fields.meno
+          - name: fotky
+            label: Fotky interpreta z tejto akcie
+            type: image
+            description: "Môžeš nahrať viac naraz. JPG s dlhšou stranou okolo 2500 px. Poradie tu = poradie na webe."
+            options: { multiple: true, unique: true }
+      - name: ostatne
+        label: Atmosféra (nepovinné)
+        type: image
+        description: "Fotky z akcie bez konkrétneho interpreta: publikum, pódium, zákulisie."
         options: { multiple: true, unique: true }
       - name: uvod
         label: Fotky na úvodnej stránke (1 až 3)
         type: image
-        description: "Z prvej vznikne farebné svetlo za menom, vyber preto farebnú. Prázdne = použijú sa prvé dve zo série."
+        description: "Z prvej vznikne farebné svetlo za názvom, vyber preto farebnú. Týmito fotkami začína aj galéria akcie. Prázdne = vyberú sa samé."
         options: { multiple: { max: 3 }, unique: true }
+      - name: poradie
+        label: Poradie na webe
+        type: number
+        description: "Menšie číslo je vyššie. Akcie majú 10, 20, 30, takže medzi ne vložíš novú napríklad číslom 15. Prázdne = na koniec."
+      - name: zobrazit
+        label: Zobraziť na webe
+        type: boolean
+        default: true
+        description: Vypni, ak chceš akciu aj jej fotky skryť bez vymazania.
       - name: rozlozenie
-        label: Rozloženie série
+        label: Rozloženie fotiek
         type: select
         options:
           placeholder: Vyber rozloženie
@@ -64,7 +91,73 @@ content:
       - name: orez
         label: Orez širokej fotky na úvode
         type: select
-        description: Týka sa len fotiek na šírku. V sérii sú vždy celé.
+        description: Týka sa len fotiek na šírku na úvodnej stránke. V galérii sú vždy celé.
+        options:
+          placeholder: Zachovať spodok
+          values:
+            - { value: dole, label: Zachovať spodok fotky }
+            - { value: stred, label: Zachovať stred }
+            - { value: hore, label: Zachovať vrch fotky }
+      - name: farba
+        label: Farba záblesku (nepovinné)
+        type: string
+        description: "Kód farby, napríklad #b3208f. Prázdne = vyberie sa sama z fotky."
+      - name: napis
+        label: Veľký nápis (nepovinné)
+        type: string
+        description: "Len ak chceš iný nápis než názov akcie. Znak | rozdelí riadky, napríklad: Porsche Boy | a Wen"
+
+  - name: interpreti
+    label: Interpreti
+    type: collection
+    path: content/interpreti
+    format: json
+    filename: "{primary}.json"
+    view:
+      primary: meno
+      fields: [meno, poradie, zobrazit]
+      sort: [poradie, meno]
+      search: [meno]
+      default: { sort: poradie, order: asc }
+    fields:
+      - name: meno
+        label: Meno interpreta
+        type: string
+        required: true
+        description: "Napríklad: Calin. Fotky mu pridáš v časti Akcie, na webe sa ukáže, keď bude mať aspoň jednu."
+      - name: uvod
+        label: Fotky na úvodnej stránke (1 až 3)
+        type: image
+        description: "Z prvej vznikne farebné svetlo za menom, vyber preto farebnú. Prázdne = použijú sa jeho prvé dve."
+        options: { multiple: { max: 3 }, unique: true }
+      - name: poradie
+        label: Poradie na webe
+        type: number
+        description: "Menšie číslo je vyššie. Interpreti majú 10, 20, 30, takže medzi nich vložíš nového napríklad číslom 25. Prázdne = na koniec."
+      - name: zobrazit
+        label: Zobraziť na webe
+        type: boolean
+        default: true
+        description: Vypni, ak chceš interpreta skryť všade, aj pri akciách.
+      - name: ostatne
+        label: Fotky mimo akcií (nepovinné)
+        type: image
+        description: "Len fotky, ktoré nie sú z akcie, napríklad portréty. Koncertné fotky patria do časti Akcie."
+        options: { multiple: true, unique: true }
+      - name: rozlozenie
+        label: Rozloženie fotiek
+        type: select
+        options:
+          placeholder: Vyber rozloženie
+          values:
+            - { value: "a", label: "A: začína dvojicou, potom trojica" }
+            - { value: "b", label: "B: vzdušné, začína posunutou dvojicou" }
+            - { value: "c", label: "C: menšie fotky, viac miesta" }
+            - { value: "d", label: "D: výrazné, začína veľkou fotkou" }
+      - name: orez
+        label: Orez širokej fotky na úvode
+        type: select
+        description: Týka sa len fotiek na šírku na úvodnej stránke. V galérii sú vždy celé.
         options:
           placeholder: Zachovať spodok
           values:
@@ -86,6 +179,13 @@ content:
     path: content/web.json
     format: json
     fields:
+      - name: prve
+        label: Čo sa na webe ukáže ako prvé
+        type: select
+        options:
+          values:
+            - { value: akcie, label: Akcie }
+            - { value: interpreti, label: Interpreti }
       - { name: vyzva, label: Text dole na začiatku, type: string }
       - { name: veta, label: Veľká veta po úvode, type: string }
       - { name: onas_nadpis, label: "O mne: nadpis", type: string }

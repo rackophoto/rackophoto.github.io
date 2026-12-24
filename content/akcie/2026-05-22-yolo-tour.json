@@ -1,0 +1,36 @@
+{
+  "nazov": "YOLO tour",
+  "zobrazit": true,
+  "poradie": 30,
+  "miesto": "",
+  "datum": "2026-05-22",
+  "datum_do": "",
+  "interpreti": [
+    {
+      "interpret": "shimmi",
+      "fotky": [
+        "/media/shimmi/shimmi-008.jpg",
+        "/media/shimmi/shimmi-001.jpg",
+        "/media/shimmi/shimmi-007.jpg",
+        "/media/shimmi/shimmi-011.jpg",
+        "/media/shimmi/shimmi-009.jpg",
+        "/media/shimmi/shimmi-002.jpg",
+        "/media/shimmi/shimmi-005.jpg",
+        "/media/shimmi/shimmi-004.jpg",
+        "/media/shimmi/shimmi-003.jpg",
+        "/media/shimmi/shimmi-012.jpg",
+        "/media/shimmi/shimmi-010.jpg",
+        "/media/shimmi/shimmi-006.jpg"
+      ]
+    }
+  ],
+  "ostatne": [],
+  "uvod": [
+    "/media/shimmi/shimmi-005.jpg",
+    "/media/shimmi/shimmi-007.jpg"
+  ],
+  "rozlozenie": "c",
+  "orez": "dole",
+  "farba": "#b8323f",
+  "napis": ""
+}
