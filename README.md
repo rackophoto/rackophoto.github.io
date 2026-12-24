@@ -1,6 +1,6 @@
 # RACKOPHOTO: návod
 
-Web: https://rackophoto.github.io
+Web: https://rackophoto.sk
 Úpravy: https://app.pagescms.org (prihlásenie cez GitHub, potom vyber `rackophoto.github.io`)
 
 Po každom uložení sa web sám prerobí, zvyčajne do pár minút. Priebeh vidíš na GitHube v záložke **Actions**: zelená = hotovo, červená = niečo sa nepodarilo a na webe ostala predošlá verzia.
@@ -29,3 +29,6 @@ Každé uloženie je v histórii (**Commits**), nič sa nestratí. Pôvodný web
 
 ## Pre programátora
 `src/index.html` vzhľad a animácie, `scripts/build.mjs` zostavenie, `content/` obsah, `media/` fotky, `.pages.yml` formuláre. Lokálne: `npm install && npm run build && npm run serve`.
+
+## Doména
+`rackophoto.sk` je kúpená vo WEDOS (treba ju každý rok predĺžiť). DNS záznamy: štyri A na `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` a CNAME `www` na `rackophoto.github.io`. Doména je zadaná v GitHube v **Settings > Pages**.
