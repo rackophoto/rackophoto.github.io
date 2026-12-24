@@ -534,7 +534,10 @@ function openS(set,j,skup){
   const inde=g=>{const o=g&&g.k&&SETY[DRUHA[set]].find(x=>x.k==g.k);return o&&o.f.length>g.f.length?o:null},odk=(o,t)=>`<a href="#${PRED[DRUHA[set]]}${o.k}" data-c>${t}</a>`;
   $('stitle').textContent=w.n;
   const jed=!viac&&inde(w.g[0]),o=viac&&inde(g);
-  $('smeta').innerHTML=riadky(set=='interpreti'?(jed?odk(jed,esc(w.e)):viac?'':esc(w.e)):esc(w.e),w.d,set=='akcie'&&!viac&&w.g[0].k?(jed?odk(jed,esc(w.g[0].n)):w.g[0].n!=w.n?esc(w.g[0].n):''):'',fotiek(cnt(w)));
+  /* pri interpretovi so záložkou akcie ukáž jej miesto, dátum a počet jeho fotiek z nej */
+  const ak=set=='interpreti'&&viac&&g&&AKCIE.find(x=>x.k==g.k);
+  $('smeta').style.minHeight=set=='interpreti'&&viac?'4.5em':'';   // aby záložky pri prepnutí neposkočili
+  $('smeta').innerHTML=ak?riadky(esc([ak.n,ak.e].filter(Boolean).join(', ')),ak.d,fotiek(g.f.length)):riadky(set=='interpreti'?(jed?odk(jed,esc(w.e)):viac?w.g.filter(x=>x.k).map(x=>esc(x.n)).join(', '):esc(w.e)):esc(w.e),w.d,set=='akcie'&&!viac&&w.g[0].k?(jed?odk(jed,esc(w.g[0].n)):w.g[0].n!=w.n?esc(w.g[0].n):''):'',fotiek(cnt(w)));
   $('filt').innerHTML=viac?[['Všetky fotky',w.f.length,''],...w.g.map(g=>[g.n,g.f.length,'/'+gk(g)])].map(([n,c,h],i)=>`<button data-h="${PRED[set]+w.k+h}" aria-pressed="${i-1==skup}" data-c>${esc(n)}<small>${c}</small></button>`).join(''):'';
   $('viac').innerHTML=o?odk(o,set=='akcie'?`Všetky fotky: ${esc(o.n)}`:`Celá akcia: ${esc(o.n)}`):'';
   /* tlačidlo dole: najprv ďalšia záložka, po poslednej ďalšia akcia alebo interpret */
