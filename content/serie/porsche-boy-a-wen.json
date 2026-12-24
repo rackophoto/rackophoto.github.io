@@ -1,0 +1,25 @@
+{
+  "meno": "Porsche Boy a Wen",
+  "zobrazit": true,
+  "poradie": 80,
+  "akcia": "Vibe Festival, Šírava",
+  "datum": "2026-07-11",
+  "fotky": [
+    "/media/porsche/porsche-001.jpg",
+    "/media/porsche/porsche-003.jpg",
+    "/media/porsche/porsche-002.jpg",
+    "/media/porsche/porsche-005.jpg",
+    "/media/porsche/porsche-006.jpg",
+    "/media/porsche/porsche-004.jpg",
+    "/media/porsche/porsche-007.jpg",
+    "/media/porsche/porsche-008.jpg"
+  ],
+  "uvod": [
+    "/media/porsche/porsche-002.jpg",
+    "/media/porsche/porsche-007.jpg"
+  ],
+  "rozlozenie": "d",
+  "orez": "dole",
+  "farba": "#c23a3a",
+  "napis": "Porsche Boy | a Wen"
+}

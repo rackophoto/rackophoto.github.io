@@ -1,0 +1,24 @@
+{
+  "meno": "Nik Tendo",
+  "zobrazit": true,
+  "poradie": 70,
+  "akcia": "Vibe Festival, Šírava",
+  "datum": "2026-07-11",
+  "fotky": [
+    "/media/nik/nik-001.jpg",
+    "/media/nik/nik-002.jpg",
+    "/media/nik/nik-005.jpg",
+    "/media/nik/nik-003.jpg",
+    "/media/nik/nik-004.jpg",
+    "/media/nik/nik-006.jpg",
+    "/media/nik/nik-007.jpg"
+  ],
+  "uvod": [
+    "/media/nik/nik-005.jpg",
+    "/media/nik/nik-006.jpg"
+  ],
+  "rozlozenie": "c",
+  "orez": "dole",
+  "farba": "#2f55d6",
+  "napis": ""
+}

@@ -1,156 +1,98 @@
-#  Pages CMS configuration for RACKOPHOTO
-#  Docs: https://pagescms.org/docs/configuration/
-#  Open the CMS at https://app.pagescms.org and pick this repository.
-
+# Nastavenie formulárov pre Pages CMS (https://app.pagescms.org). Bežne sem netreba siahať.
 media:
-  input: media          # uploaded photos are committed to the /media folder of the repository
-  output: /media        # the path written into the content files
+  input: media
+  output: /media
+  extensions: [jpg, jpeg, png, webp]
+  rename: safe
 
 content:
-  - name: projects
-    label: Projects
+  - name: serie
+    label: Série (interpreti)
     type: collection
-    path: content/projects
+    path: content/serie
     format: json
     filename: "{primary}.json"
     view:
-      primary: title
-      fields: [title, artist, date, published]
+      primary: meno
+      fields: [meno, akcia, datum, poradie, zobrazit]
+      sort: [poradie, datum, meno]
+      search: [meno, akcia]
+      default: { sort: poradie, order: asc }
     fields:
-      - name: title
-        label: Project title
+      - name: meno
+        label: Meno interpreta
         type: string
         required: true
-        description: Large title shown on the website, e.g. "SEPAR — O2 Arena".
-      - name: published
-        label: Published
+        description: "Napríklad: Calin"
+      - name: zobrazit
+        label: Zobraziť na webe
         type: boolean
         default: true
-        description: Switch off to hide the project from the website without deleting it.
-      - name: artist
-        label: Artist / event
-        type: string
-      - name: venue
-        label: Venue
-        type: string
-      - name: location
-        label: Location (city)
-        type: string
-      - name: date
-        label: Date
-        type: date
-      - name: description
-        label: Short description (optional)
-        type: text
-      - name: cover
-        label: Cover photograph
-        type: image
-        description: Shown on the WORK page. Pick one of the photos you uploaded below.
-      - name: photos
-        label: Photographs
-        description: Add, remove and reorder photos. The order here is the order on the project page.
-        type: object
-        list:
-          collapsible:
-            collapsed: true
-            summary: "Photo {index}"
-        fields:
-          - name: image
-            label: Photo
-            type: image
-            required: true
-          - name: featured
-            label: Show on homepage
-            type: boolean
-            default: false
-          - name: alt
-            label: Alt text (describe the photo for blind visitors and Google)
-            type: string
-          - name: caption
-            label: Caption (optional)
-            type: string
-          - name: size
-            label: Size on project page
-            type: select
-            default: auto
-            options:
-              values:
-                - { value: auto, label: Automatic }
-                - { value: full, label: Full width }
-                - { value: large, label: Large }
-                - { value: small, label: Small }
-      - name: layout
-        label: Page layout style
-        type: select
-        default: auto
-        options:
-          values:
-            - { value: auto, label: Automatic }
-            - { value: cinematic, label: Cinematic (big, wide images) }
-            - { value: editorial, label: Editorial (asymmetric pairs) }
-            - { value: sequence, label: Sequence (quiet, spaced) }
-      - name: camera
-        label: Camera / technical note (optional)
-        type: string
-        description: e.g. "Sony A7 IV · 70–200mm". Leave empty to hide.
-      - name: order
-        label: Sort position (optional)
+        description: Vypni, ak chceš sériu skryť bez vymazania.
+      - name: poradie
+        label: Poradie na webe
         type: number
-        description: Lower numbers appear first on the WORK page. Leave empty to sort by date (newest first).
-      - name: slug
-        label: Web address (optional)
+        description: "Menšie číslo je vyššie. Série majú 10, 20, 30, takže medzi ne vložíš novú napríklad číslom 25. Prázdne = na koniec."
+      - name: akcia
+        label: Akcia a miesto
         type: string
-        description: Short name used in the link, e.g. "separ-o2-arena". Leave empty to create it from the title.
+        description: "Napríklad: Vibe Festival, Šírava"
+      - name: datum
+        label: Dátum
+        type: date
+      - name: fotky
+        label: Všetky fotky v sérii
+        type: image
+        required: true
+        description: "Môžeš nahrať viac naraz. JPG s dlhšou stranou okolo 2500 px. Poradie tu = poradie na webe."
+        options: { multiple: true, unique: true }
+      - name: uvod
+        label: Fotky na úvodnej stránke (1 až 3)
+        type: image
+        description: "Z prvej vznikne farebné svetlo za menom, vyber preto farebnú. Prázdne = použijú sa prvé dve zo série."
+        options: { multiple: { max: 3 }, unique: true }
+      - name: rozlozenie
+        label: Rozloženie série
+        type: select
+        options:
+          placeholder: Vyber rozloženie
+          values:
+            - { value: "a", label: "A: začína dvojicou, potom trojica" }
+            - { value: "b", label: "B: vzdušné, začína posunutou dvojicou" }
+            - { value: "c", label: "C: menšie fotky, viac miesta" }
+            - { value: "d", label: "D: výrazné, začína veľkou fotkou" }
+      - name: orez
+        label: Orez širokej fotky na úvode
+        type: select
+        description: Týka sa len fotiek na šírku. V sérii sú vždy celé.
+        options:
+          placeholder: Zachovať spodok
+          values:
+            - { value: dole, label: Zachovať spodok fotky }
+            - { value: stred, label: Zachovať stred }
+            - { value: hore, label: Zachovať vrch fotky }
+      - name: farba
+        label: Farba záblesku (nepovinné)
+        type: string
+        description: "Kód farby, napríklad #b3208f. Prázdne = vyberie sa sama z fotky."
+      - name: napis
+        label: Veľký nápis (nepovinné)
+        type: string
+        description: "Len ak chceš iný nápis než meno. Znak | rozdelí riadky, napríklad: Porsche Boy | a Wen"
 
-  - name: site
-    label: Site settings, About & Contact
+  - name: web
+    label: Texty a kontakt
     type: file
-    path: content/site.json
+    path: content/web.json
     format: json
     fields:
-      - name: name
-        label: Your name
-        type: string
-      - name: role
-        label: Role
-        type: string
-      - name: location
-        label: Based in
-        type: string
-      - name: bio
-        label: Biography (About page)
-        type: text
-      - name: portrait
-        label: Portrait photo (optional)
-        type: image
-      - name: email
-        label: Contact email
-        type: string
-      - name: instagramUrl
-        label: Instagram link (full address, e.g. https://www.instagram.com/yourname/)
-        type: string
-      - name: instagramHandle
-        label: Instagram handle (e.g. @yourname)
-        type: string
-      - name: contactText
-        label: Short contact text
-        type: text
-      - name: tagline
-        label: Tagline (small text on homepage)
-        type: string
-      - name: seoDescription
-        label: Description for Google and social sharing
-        type: text
-      - name: siteUrl
-        label: Website address (e.g. https://rackophoto.com) — used for sharing previews
-        type: string
-      - name: socialImage
-        label: Sharing image (optional — otherwise the first homepage photo is used)
-        type: image
-      - name: siteTitle
-        label: Site title
-        type: string
-      - name: demoMode
-        label: Show "demo content" notice
-        type: boolean
-        description: Switch off once your own projects are online.
+      - { name: vyzva, label: Text dole na začiatku, type: string }
+      - { name: veta, label: Veľká veta po úvode, type: string }
+      - { name: onas_nadpis, label: "O mne: nadpis", type: string }
+      - { name: onas_text, label: "O mne: text", type: text }
+      - { name: kontakt_nadpis, label: "Kontakt: text nad e-mailom", type: string }
+      - { name: email, label: E-mail, type: string }
+      - { name: instagram, label: "Instagram (len meno, napríklad racko.photo)", type: string }
+      - { name: google_nazov, label: Názov stránky pre Google, type: string }
+      - { name: google_popis, label: Popis stránky pre Google, type: text }
+      - { name: zdielanie, label: "Obrázok pri zdieľaní odkazu (prázdne = prvá fotka z úvodu)", type: image }

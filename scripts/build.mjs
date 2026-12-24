@@ -1,378 +1,92 @@
-#!/usr/bin/env node
-/**
- * RACKOPHOTO build script
- * ─────────────────────────────────────────────────────────────
- * Reads   content/site.json + content/projects/*.json  (edited in Pages CMS)
- *         media/**                                      (photos uploaded in Pages CMS)
- *         src/**                                        (page templates, CSS, JS)
- * Writes  _site/   — the finished static website that GitHub Pages serves.
- *
- * Photos are resized into several widths and converted to AVIF + WebP (+ a JPEG
- * fallback). Processed images are cached in .cache/images so unchanged photos
- * are never re-encoded.
- *
- * You never need to run this yourself: GitHub Actions runs it on every change.
- * Local use:   npm install && npm run build      (then: npm run serve)
- *
- * Environment variables (all optional):
- *   SITE_URL   absolute site address, e.g. https://rackophoto.com (sharing previews, sitemap)
- *   BASE_PATH  path prefix when served from a sub-folder, e.g. /rackophoto (only used by 404.html)
- *   PREVIEW=1  write links as ".../index.html" (for viewing the build without a web server)
- */
-import fs from "node:fs/promises";
-import fss from "node:fs";
-import path from "node:path";
-import crypto from "node:crypto";
-import { fileURLToPath } from "node:url";
+/* Poskladá web: content/ (texty a série) + media/ (fotky) + src/ (vzhľad) -> _site/
+   Spúšťa sa samo na GitHube po každom uložení. Ručne: npm install && npm run build */
+import fs from 'node:fs/promises';import path from 'node:path';import crypto from 'node:crypto';import os from 'node:os';
+import sharp from 'sharp';import exifr from 'exifr';
+const OUT='_site',CACHE='.cache/images',VER='1';
+const BASE=(process.env.BASE_PATH||'').replace(/\/$/,''),URL_=(process.env.SITE_URL||'http://localhost:8080').replace(/\/$/,'')+'/';
+const varuj=m=>console.log(`::warning::${m}`),json=async f=>JSON.parse(await fs.readFile(f,'utf8'));
+const html=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const slug=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const pole=x=>(Array.isArray(x)?x:x?[x]:[]).filter(p=>typeof p=='string'&&p.trim());
+const MES=['januára','februára','marca','apríla','mája','júna','júla','augusta','septembra','októbra','novembra','decembra'];
+const datum=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');return m?`${+m[3]}. ${MES[m[2]-1]} ${m[1]}`:''};
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SRC = path.join(ROOT, "src");
-const OUT = path.join(ROOT, process.env.OUT_DIR || "_site");
-const CACHE = path.join(ROOT, ".cache", "images");
-const PREVIEW = process.env.PREVIEW === "1";
-const WIDTHS = [480, 960, 1600, 2400];
-const FALLBACK_W = 1600;
+await fs.rm(OUT,{recursive:true,force:true});await fs.mkdir(OUT+'/img',{recursive:true});await fs.mkdir(CACHE,{recursive:true});
 
-let sharp = null;
-try {
-  sharp = (await import("sharp")).default;
-} catch {
-  console.warn("⚠ sharp not installed — images will be copied without optimisation.");
-}
-
-// ───────────────────────── helpers ─────────────────────────
-const log = (...a) => console.log("·", ...a);
-const readJSON = async (p, fallback) => {
-  try {
-    return JSON.parse(await fs.readFile(p, "utf8"));
-  } catch (e) {
-    if (fallback !== undefined) return fallback;
-    throw new Error(`Could not read ${path.relative(ROOT, p)}: ${e.message}`);
+/* ---- fotky: menšia na web, väčšia na zväčšenie, maličká rozostrená pre svetlo, údaje z foťáka, farba záblesku ---- */
+const hotove=new Map();
+async function fotka(p){
+  const src=path.normalize(decodeURI(p).replace(/^\/+/,''));if(!src.startsWith('media'+path.sep))throw Error('mimo priečinka media');
+  const buf=await fs.readFile(src),h=crypto.createHash('sha1').update(VER).update(buf).digest('hex').slice(0,10);
+  const id=`${slug(path.parse(src).name)||'foto'}-${h}`,meta=`${CACHE}/${h}.json`;let m;
+  try{m=await json(meta)}catch{
+    const big=await sharp(buf,{failOn:'none'}).rotate().toColorspace('srgb').resize(2400,2400,{fit:'inside',withoutEnlargement:true}).png({compressionLevel:1}).toBuffer({resolveWithObject:true});
+    const{width:w,height:hh}=big.info,xl=Math.max(w,hh)>1700;
+    await sharp(big.data).resize(1600,1600,{fit:'inside',withoutEnlargement:true}).webp({quality:82}).toFile(`${CACHE}/${h}.webp`);
+    if(xl)await sharp(big.data).webp({quality:84}).toFile(`${CACHE}/${h}-xl.webp`);
+    const l=await sharp(big.data).flatten({background:'#000'}).resize(60).blur(2.2).jpeg({quality:80}).toBuffer();
+    const e=await exifr.parse(buf,{pick:['FocalLength','FNumber','ExposureTime','ISO']}).catch(()=>null)||{},t=e.ExposureTime;
+    const info=[e.FocalLength&&`${Math.round(e.FocalLength)} mm`,e.FNumber&&`f/${+(+e.FNumber).toFixed(1)}`,t&&(t<1?`1/${Math.round(1/t)} s`:`${+t.toFixed(1)} s`),e.ISO&&`ISO ${e.ISO}`].filter(Boolean).join(', ');
+    /* prevládajúci odtieň: farebné a svetlé body majú väčšiu váhu */
+    const px=await sharp(big.data).flatten({background:'#000'}).resize(48,48,{fit:'fill'}).raw().toBuffer(),bin=Array(24).fill(0);
+    for(let i=0;i<px.length;i+=3){const[r,g,b]=[px[i],px[i+1],px[i+2]],M=Math.max(r,g,b),d=M-Math.min(r,g,b);if(d<20)continue;
+      const u=(M==r?((g-b)/d+6)%6:M==g?(b-r)/d+2:(r-g)/d+4)/6;bin[Math.floor(u*24)%24]+=(d/M)*M/255}
+    const sum=bin.reduce((a,b)=>a+b),hue=sum>40?(bin.indexOf(Math.max(...bin))+.5)*15:null;
+    m={w,h:hh,xl:+xl,m:info,l:'data:image/jpeg;base64,'+l.toString('base64'),hue};
+    await fs.writeFile(meta,JSON.stringify(m));
   }
-};
-const esc = (s = "") =>
-  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const slugify = (s = "") =>
-  String(s)
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80) || "project";
-const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-function formatDate(v) {
-  if (!v) return { label: "", iso: "", year: "" };
-  const m = String(v).match(/^(\d{4})-(\d{2})(?:-(\d{2}))?/);
-  if (!m) return { label: String(v), iso: "", year: "" };
-  const [, y, mo, d] = m;
-  const label = d ? `${d} ${MONTHS[+mo - 1]} ${y}` : `${MONTHS[+mo - 1]} ${y}`;
-  return { label, iso: `${y}-${mo}${d ? "-" + d : ""}`, year: y };
+  await fs.copyFile(`${CACHE}/${h}.webp`,`${OUT}/img/${id}.webp`);if(m.xl)await fs.copyFile(`${CACHE}/${h}-xl.webp`,`${OUT}/img/${id}-xl.webp`);
+  return{id,...m};
 }
-async function copyDir(from, to, filter = () => true) {
-  await fs.mkdir(to, { recursive: true });
-  for (const e of await fs.readdir(from, { withFileTypes: true })) {
-    const a = path.join(from, e.name), b = path.join(to, e.name);
-    if (!filter(a, e)) continue;
-    if (e.isDirectory()) await copyDir(a, b, filter);
-    else await fs.copyFile(a, b);
-  }
+const daj=p=>{if(!hotove.has(p))hotove.set(p,fotka(p).catch(e=>{varuj(`Fotku ${p} sa nepodarilo načítať, preskakujem ju (${e.message})`);return null}));return hotove.get(p)};
+async function viac(list){const out=Array(list.length);let i=0;await Promise.all(Array.from({length:Math.max(2,os.cpus().length)},async()=>{while(i<list.length){const n=i++;out[n]=await daj(list[n])}}));return out.filter(Boolean)}
+
+/* ---- farby záblesku ---- */
+const hsl=(h,s,l)=>'#'+[0,8,4].map(n=>{const k=(n+h/30)%12;return Math.round(255*(l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')}).join('');
+const hueOf=x=>{const[r,g,b]=[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),M=Math.max(r,g,b),d=M-Math.min(r,g,b);return d?60*(M==r?((g-b)/d+6)%6:M==g?(b-r)/d+2:(r-g)/d+4):null};
+const farby=(f,hue)=>{const a=/^#[0-9a-f]{6}$/i.test((f||'').trim())?f.trim():null,h=a?hueOf(a):hue;return h==null?[a||'#7d7a74','#f3e6d2']:[a||hsl(h,.62,.42),hsl(h,.9,.86)]};
+
+/* ---- nápis: ručne cez |, inak do dvoch čo najkratších riadkov ---- */
+const napis=(rucne,meno)=>{const u=s=>s.trim().toLocaleUpperCase('sk');if(rucne?.trim())return rucne.split('|').map(u).filter(Boolean).slice(0,3);
+  const s=meno.trim().split(/\s+/);if(s.length<2)return[u(meno)];
+  return s.slice(1).map((_,i)=>[s.slice(0,i+1).join(' '),s.slice(i+1).join(' ')]).sort((a,b)=>Math.max(...a.map(x=>x.length))-Math.max(...b.map(x=>x.length)))[0].map(u)};
+
+const web=await json('content/web.json'),SERIE=[],FOTKY={},kluce=new Set();
+const subory=(await fs.readdir('content/serie')).filter(f=>f.endsWith('.json')),zdroj=[];
+for(const f of subory){try{zdroj.push({f,...await json('content/serie/'+f)})}catch(e){varuj(`Séria ${f} sa nedá prečítať, preskakujem ju`)}}
+const cislo=x=>x===''||x==null||isNaN(x)?1e9:+x;
+zdroj.sort((a,b)=>cislo(a.poradie)-cislo(b.poradie)||String(b.datum||'').localeCompare(String(a.datum||''))||a.f.localeCompare(b.f));
+for(const s of zdroj){
+  if(s.zobrazit===false)continue;
+  if(!s.meno?.trim()){varuj(`Séria ${s.f} nemá meno, preskakujem ju`);continue}
+  const f=await viac([...new Set(pole(s.fotky))]);let home=await viac(pole(s.uvod).slice(0,3));
+  if(!f.length&&!home.length){varuj(`Séria ${s.meno} nemá žiadnu fotku, na webe nebude`);continue}
+  if(!f.length)f.push(...home);if(!home.length)home=f.slice(0,2);
+  for(const{id,hue,...x}of[...f,...home])FOTKY[id]=x;
+  let k=slug(s.meno)||'seria';while(kluce.has(k))k+='-2';kluce.add(k);
+  const[a,b]=farby(s.farba,home[0].hue);
+  SERIE.push({k,t:napis(s.napis,s.meno),n:s.meno.trim().replace(/ (a|i|v|z|s|k|o|u|&) /gi,' $1\u00a0'),e:(s.akcia||'').trim(),d:datum(s.datum),a,b,home:home.map(x=>x.id),o:s.orez||'dole',v:Math.max(0,'abcd'.indexOf(s.rozlozenie||'abcd'[SERIE.length%4])),f:f.map(x=>x.id)});
 }
+if(!SERIE.length){console.log('::error::Na webe by nebola žiadna séria. Nechávam zverejnenú predošlú verziu.');process.exit(1)}
 
-// Minimal JPEG/PNG/WebP size reader for the no-sharp fallback.
-function readSize(buf) {
-  if (buf[0] === 0x89 && buf[1] === 0x50) return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
-  if (buf[0] === 0xff && buf[1] === 0xd8) {
-    let i = 2;
-    while (i < buf.length) {
-      if (buf[i] !== 0xff) { i++; continue; }
-      const marker = buf[i + 1];
-      const len = buf.readUInt16BE(i + 2);
-      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker))
-        return { h: buf.readUInt16BE(i + 5), w: buf.readUInt16BE(i + 7) };
-      i += 2 + len;
-    }
-  }
-  return { w: 1600, h: 1067 };
-}
-
-// ───────────────────────── images ─────────────────────────
-const imageJobs = new Map(); // repo path -> promise<img record>
-
-function resolveMedia(p) {
-  if (!p) return null;
-  const clean = decodeURI(String(p)).replace(/^\/+/, "");
-  const full = path.join(ROOT, clean);
-  if (!full.startsWith(ROOT) || !fss.existsSync(full)) {
-    console.warn(`⚠ Image not found, skipped: ${p}`);
-    return null;
-  }
-  return full;
-}
-
-async function processImage(full) {
-  const buf = await fs.readFile(full);
-  const id = crypto.createHash("sha1").update(buf).digest("hex").slice(0, 12);
-  const metaPath = path.join(CACHE, `${id}.json`);
-  let meta = await readJSON(metaPath, null);
-  const engine = sharp ? "sharp" : "copy";
-  if (!meta || meta.engine !== engine) {
-    await fs.mkdir(CACHE, { recursive: true });
-    if (sharp) {
-      const base = sharp(buf, { failOn: "none" }).rotate(); // auto-orient, strips EXIF/GPS on output
-      const { info } = await base.clone().toBuffer({ resolveWithObject: true });
-      const w = info.width, h = info.height;
-      const widths = [...new Set(WIDTHS.filter((x) => x < w).concat(Math.min(w, WIDTHS.at(-1))))].sort((a, b) => a - b);
-      const stats = await base.clone().resize(32).stats();
-      const c = stats.dominant;
-      const color = "#" + [c.r, c.g, c.b].map((v) => Math.round(v * 0.55).toString(16).padStart(2, "0")).join("");
-      for (const ww of widths) {
-        const r = base.clone().resize({ width: ww, withoutEnlargement: true });
-        await r.clone().avif({ quality: 50, effort: 2 }).toFile(path.join(CACHE, `${id}-${ww}.avif`));
-        await r.clone().webp({ quality: 80 }).toFile(path.join(CACHE, `${id}-${ww}.webp`));
-      }
-      const fw = Math.min(FALLBACK_W, w);
-      await base.clone().resize({ width: fw }).jpeg({ quality: 82, mozjpeg: true, progressive: true }).toFile(path.join(CACHE, `${id}-${fw}.jpg`));
-      meta = { engine, id, w, h, widths, fw, color, formats: ["avif", "webp"] };
-    } else {
-      const { w, h } = readSize(buf);
-      const ext = path.extname(full).toLowerCase().replace("jpeg", "jpg");
-      await fs.copyFile(full, path.join(CACHE, `${id}-${w}${ext}`));
-      meta = { engine, id, w, h, widths: [], fw: w, fext: ext.slice(1), color: "#141414", formats: [] };
-    }
-    await fs.writeFile(metaPath, JSON.stringify(meta));
-  }
-  return meta;
-}
-
-async function image(p, extra = {}) {
-  const full = resolveMedia(p);
-  if (!full) return null;
-  if (!imageJobs.has(full)) imageJobs.set(full, processImage(full));
-  const m = await imageJobs.get(full);
-  // compact record consumed by the front-end (see src/assets/js/util.js → picture())
-  return { id: m.id, w: m.w, h: m.h, c: m.color, ws: m.widths, fw: m.fw, fx: m.fext || "jpg", f: m.formats, ...extra };
-}
-
-// ───────────────────────── content ─────────────────────────
-const site = await readJSON(path.join(ROOT, "content/site.json"));
-const projectDir = path.join(ROOT, "content/projects");
-const projectFiles = fss.existsSync(projectDir) ? (await fs.readdir(projectDir)).filter((f) => f.endsWith(".json")) : [];
-
-const rawProjects = [];
-for (const f of projectFiles) {
-  const p = await readJSON(path.join(projectDir, f), null);
-  if (!p) { console.warn(`⚠ Skipping invalid file content/projects/${f}`); continue; }
-  if (p.published === false) continue;
-  p._file = f;
-  rawProjects.push(p);
-}
-
-// slugs
-const used = new Set();
-for (const p of rawProjects) {
-  let s = slugify(p.slug || p.title || p._file.replace(/\.json$/, ""));
-  let n = 2;
-  while (used.has(s)) s = `${slugify(p.slug || p.title)}-${n++}`;
-  used.add(s);
-  p._slug = s;
-}
-
-// sort: explicit order first, then newest date
-rawProjects.sort((a, b) => {
-  const ao = Number.isFinite(+a.order) && a.order !== "" && a.order !== null ? +a.order : Infinity;
-  const bo = Number.isFinite(+b.order) && b.order !== "" && b.order !== null ? +b.order : Infinity;
-  if (ao !== bo) return ao - bo;
-  return String(b.date || "").localeCompare(String(a.date || ""));
-});
-
-const projects = [];
-for (const p of rawProjects) {
-  const d = formatDate(p.date);
-  const photos = [];
-  for (const [i, ph] of (p.photos || []).entries()) {
-    const src = typeof ph === "string" ? ph : ph?.image;
-    const img = await image(src, {
-      alt: (ph?.alt || "").trim(),
-      cap: (ph?.caption || "").trim(),
-      size: ph?.size || "auto",
-      feat: !!ph?.featured,
-      src,
-    });
-    if (img) photos.push(img);
-  }
-  let cover = p.cover ? await image(p.cover) : null;
-  if (!cover && photos[0]) cover = photos[0];
-  if (!photos.length && !cover) console.warn(`⚠ Project "${p.title}" has no photos.`);
-  const coverIndex = Math.max(0, photos.findIndex((ph) => cover && ph.id === cover.id));
-  projects.push({
-    slug: p._slug,
-    title: p.title || "Untitled",
-    artist: p.artist || "",
-    venue: p.venue || "",
-    location: p.location || "",
-    date: d.label,
-    iso: d.iso,
-    year: d.year,
-    desc: p.description || "",
-    camera: p.camera || "",
-    layout: p.layout || "auto",
-    demo: !!p.demo,
-    cover,
-    coverIndex,
-    photos: photos.map(({ src, ...rest }) => rest),
-  });
-}
-
-const featured = [];
-projects.forEach((p, pi) => p.photos.forEach((ph, i) => ph.feat && featured.push({ ...ph, p: pi, i })));
-if (!featured.length) projects.forEach((p, pi) => p.photos[0] && featured.push({ ...p.photos[0], p: pi, i: 0 }));
-
-const portrait = site.portrait ? await image(site.portrait, { alt: `Portrait of ${site.name || ""}`.trim() }) : null;
-
-// ───────────────────────── output ─────────────────────────
-await fs.rm(OUT, { recursive: true, force: true });
-await fs.mkdir(OUT, { recursive: true });
-await copyDir(path.join(SRC, "assets"), path.join(OUT, "assets"));
-for (const f of ["favicon.svg", "robots.txt"]) if (fss.existsSync(path.join(SRC, f))) await fs.copyFile(path.join(SRC, f), path.join(OUT, f));
-await fs.writeFile(path.join(OUT, ".nojekyll"), "");
-// re-copy image derivatives (OUT was wiped after jobs may have run)
-for (const job of imageJobs.values()) {
-  const m = await job;
-  const files = [...m.widths.flatMap((ww) => m.formats.map((f) => `${m.id}-${ww}.${f}`)), `${m.id}-${m.fw}.${m.fext || "jpg"}`];
-  await fs.mkdir(path.join(OUT, "img"), { recursive: true });
-  for (const f of files) await fs.copyFile(path.join(CACHE, f), path.join(OUT, "img", f));
-}
-
-const siteUrl = (process.env.SITE_URL || site.siteUrl || "").replace(/\/+$/, "");
-const basePath = (process.env.BASE_PATH || "").replace(/\/+$/, "");
-
-// Social sharing image (1200×630)
-let ogFile = "";
-const ogSource = site.socialImage ? resolveMedia(site.socialImage) : null;
-const ogFeat = featured[0] && projects[featured[0].p]?.photos[featured[0].i];
-if (sharp && (ogSource || ogFeat)) {
-  const input = ogSource || path.join(CACHE, `${ogFeat.id}-${ogFeat.fw}.jpg`);
-  if (fss.existsSync(input)) {
-    await sharp(input).rotate().resize(1200, 630, { fit: "cover", position: "attention" }).jpeg({ quality: 82 }).toFile(path.join(OUT, "og.jpg"));
-    ogFile = "og.jpg";
-  }
-}
-
-const partials = {
-  head: await fs.readFile(path.join(SRC, "partials/head.html"), "utf8"),
-  header: await fs.readFile(path.join(SRC, "partials/header.html"), "utf8"),
-  shell: await fs.readFile(path.join(SRC, "partials/shell-end.html"), "utf8"),
-};
-
-function render(tpl, { route, base, title, desc, page, data, main, noindex }) {
-  const u = (p) => {
-    let out = base + p;
-    if (PREVIEW && (p === "" || p.endsWith("/"))) out += "index.html";
-    return out || "./";
-  };
-  const canonical = siteUrl ? siteUrl + basePath + "/" + route : "";
-  const fullTitle = title ? `${title} — ${site.siteTitle || "RACKOPHOTO"}` : `${site.siteTitle || "RACKOPHOTO"} — ${site.tagline || "Photography"}`;
-  const ogImage = ogFile && siteUrl ? `${siteUrl}${basePath}/${ogFile}` : "";
-  const vars = {
-    TITLE: esc(fullTitle),
-    DESC: esc(desc || site.seoDescription || ""),
-    CANONICAL: canonical ? `<link rel="canonical" href="${esc(canonical)}">\n  <meta property="og:url" content="${esc(canonical)}">` : "",
-    OG_IMAGE: ogImage ? `<meta property="og:image" content="${esc(ogImage)}">\n  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">\n  <meta name="twitter:image" content="${esc(ogImage)}">` : "",
-    ROBOTS: noindex ? `<meta name="robots" content="noindex">` : "",
-    BASE: base,
-    PAGE: page,
-    PREVIEW: PREVIEW ? "1" : "0",
-    DATA: JSON.stringify(data).replace(/</g, "\\u003c"),
-    SITE_TITLE: esc(site.siteTitle || "RACKOPHOTO"),
-    MAIN: main,
-    DEMO: site.demoMode ? `<p class="demo-flag mono" role="note">Demo content — replace in the CMS</p>` : "",
-  };
-  let html = tpl
-    .replace("{{HEAD}}", partials.head)
-    .replace("{{HEADER}}", partials.header)
-    .replace("{{SHELL_END}}", partials.shell);
-  html = html.replace(/\{\{u:([^}]*)\}\}/g, (_, p) => u(p));
-  html = html.replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => (k in vars ? vars[k] : m));
-  return html;
-}
-
-async function writePage(route, html) {
-  const file = route === "404.html" ? path.join(OUT, "404.html") : path.join(OUT, route, "index.html");
-  await fs.mkdir(path.dirname(file), { recursive: true });
-  await fs.writeFile(file, html);
-}
-
-const tpl = async (n) => fs.readFile(path.join(SRC, "pages", n), "utf8");
-const siteData = {
-  name: site.name || "",
-  role: site.role || "",
-  location: site.location || "",
-  tagline: site.tagline || "",
-  email: site.email || "",
-  ig: site.instagramUrl || "",
-  igHandle: site.instagramHandle || "",
-  contact: site.contactText || "",
-  bio: site.bio || "",
-  demo: !!site.demoMode,
-};
-const pMeta = (p) => ({ slug: p.slug, title: p.title, artist: p.artist, venue: p.venue, location: p.location, date: p.date, iso: p.iso, year: p.year, demo: p.demo, n: p.photos.length });
-const noscriptList = (base) =>
-  `<noscript><ul class="noscript-list">${projects.map((p) => `<li><a href="${base}work/${p.slug}/">${esc(p.title)}</a></li>`).join("")}</ul></noscript>`;
-
-// HOME
-await writePage(
-  "",
-  render(await tpl("home.html"), {
-    route: "", base: "", page: "home", title: "",
-    data: { site: siteData, projects: projects.map(pMeta), featured },
-    main: noscriptList(""),
-  })
-);
-
-// WORK
-await writePage(
-  "work",
-  render(await tpl("work.html"), {
-    route: "work/", base: "../", page: "work", title: "Work",
-    desc: `Photographic projects — ${projects.map((p) => p.title).slice(0, 6).join(", ")}.`,
-    data: {
-      site: siteData,
-      projects: projects.map((p) => ({ ...pMeta(p), cover: p.cover, extra: p.photos.filter((ph) => !p.cover || ph.id !== p.cover.id).slice(0, 2) })),
-    },
-    main: noscriptList("../"),
-  })
-);
-
-// PROJECTS
-for (const [i, p] of projects.entries()) {
-  const next = projects[(i + 1) % projects.length];
-  const desc = [p.artist, [p.venue, p.location].filter(Boolean).join(", "), p.date].filter(Boolean).join(" · ") || p.desc;
-  await writePage(
-    `work/${p.slug}`,
-    render(await tpl("project.html"), {
-      route: `work/${p.slug}/`, base: "../../", page: "project", title: p.title,
-      desc: desc ? `${p.title} — ${desc}` : p.title,
-      data: { site: siteData, project: p, index: i, total: projects.length, next: projects.length > 1 ? { ...pMeta(next), cover: next.cover } : null },
-      main: `<noscript><h1>${esc(p.title)}</h1>${p.photos.map((ph) => `<img src="../../img/${ph.id}-${ph.fw}.${ph.fx}" alt="${esc(ph.alt || p.title)}" width="${ph.w}" height="${ph.h}" style="max-width:100%;height:auto">`).join("")}</noscript>`,
-    })
-  );
-}
-
-// ABOUT / CONTACT
-await writePage("about", render(await tpl("about.html"), { route: "about/", base: "../", page: "about", title: "About", data: { site: siteData, portrait }, main: "" }));
-await writePage("contact", render(await tpl("contact.html"), { route: "contact/", base: "../", page: "contact", title: "Contact", data: { site: siteData }, main: "" }));
-
-// 404 (served at any URL, so it needs an absolute base)
-await writePage("404.html", render(await tpl("404.html"), { route: "404.html", base: (PREVIEW ? "./" : basePath + "/"), page: "notfound", title: "Not found", data: { site: siteData }, main: "", noindex: true }));
-
-// sitemap
-if (siteUrl) {
-  const urls = ["", "work/", "about/", "contact/", ...projects.map((p) => `work/${p.slug}/`)];
-  await fs.writeFile(
-    path.join(OUT, "sitemap.xml"),
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${esc(siteUrl + basePath + "/" + u)}</loc></url>`).join("\n")}\n</urlset>\n`
-  );
-}
-
-log(`Built ${projects.length} projects, ${imageJobs.size} images, ${featured.length} homepage photos → ${path.relative(ROOT, OUT)}/`);
+/* ---- písmo, texty, stránky ---- */
+await fs.mkdir(OUT+'/fonts');let css='';
+for(const w of[400,500,600])for(const[s,r]of[['latin-ext','U+0100-02FF,U+1E00-1EFF,U+20A0-20CF'],['latin','U+0000-00FF,U+2000-206F,U+2122']]){
+  const n=`jost-${s}-${w}-normal.woff2`;await fs.copyFile('node_modules/@fontsource/jost/files/'+n,`${OUT}/fonts/${n}`);
+  css+=`@font-face{font-family:Jost;font-weight:${w};font-display:swap;src:url(${n}) format("woff2");unicode-range:${r}}\n`}
+await fs.writeFile(OUT+'/fonts/jost.css',css);
+const data=`/* Vyrobené automaticky, neupravovať. */\nconst FOTKY=${JSON.stringify(FOTKY)};\nconst SERIE=${JSON.stringify(SERIE)};\n`;
+await fs.writeFile(OUT+'/data.js',data);
+const zd=pole(web.zdielanie)[0],og=(zd&&await daj(zd))||{id:SERIE[0].home[0]};
+await sharp(`${OUT}/img/${og.id}.webp`).resize(1200,630,{fit:'cover',position:'attention'}).jpeg({quality:84}).toFile(OUT+'/zdielanie.jpg');
+const v={...web,instagram:String(web.instagram||'').trim().replace(/^.*instagram\.com\//i,'').replace(/^@|\/.*$/g,'')},rok=new Date().getFullYear();
+const T=Object.fromEntries(Object.entries(v).map(([k,x])=>[k,html(x)]));
+T.onas_nadpis=(T.onas_nadpis||'').replace(/ (zo|z|v|vo|na|a|s|so|k|o) /g,' $1&nbsp;');T.onas_text=(T.onas_text||'').trim().replace(/\n+/g,'<br>');
+Object.assign(T,{email_wbr:(T.email||'').replace('@','<wbr>@'),url:URL_,obrazok:'zdielanie.jpg',rok,base:BASE,verzia:crypto.createHash('sha1').update(data).digest('hex').slice(0,8),
+  zoznam:SERIE.map(s=>`<li>${html(s.n)}${s.e?', '+html(s.e):''}</li>`).join('')});
+for(const f of['index.html','404.html'])await fs.writeFile(`${OUT}/${f}`,(await fs.readFile('src/'+f,'utf8')).replace(/\{\{(\w+)\}\}/g,(_,k)=>T[k]??''));
+await fs.copyFile('src/favicon.svg',OUT+'/favicon.svg');
+await fs.writeFile(OUT+'/robots.txt',`User-agent: *\nAllow: /\nSitemap: ${URL_}sitemap.xml\n`);
+await fs.writeFile(OUT+'/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${URL_}</loc></url></urlset>\n`);
+await fs.writeFile(OUT+'/.nojekyll','');
+console.log(`Hotovo: ${SERIE.length} sérií, ${Object.keys(FOTKY).length} fotiek`);for(const s of SERIE)console.log(` ${s.n}: ${s.f.length}, záblesk ${s.a}, úvod ${s.home.length}`);

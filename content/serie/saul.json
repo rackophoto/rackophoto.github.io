@@ -1,0 +1,21 @@
+{
+  "meno": "Saul",
+  "zobrazit": true,
+  "poradie": 40,
+  "akcia": "Hudba žije, Prešov",
+  "datum": "2026-08-01",
+  "fotky": [
+    "/media/saul/saul-001.jpg",
+    "/media/saul/saul-002.jpg",
+    "/media/saul/saul-003.jpg",
+    "/media/saul/saul-008.jpg"
+  ],
+  "uvod": [
+    "/media/saul/saul-008.jpg",
+    "/media/saul/saul-003.jpg"
+  ],
+  "rozlozenie": "d",
+  "orez": "dole",
+  "farba": "#c23a1e",
+  "napis": ""
+}

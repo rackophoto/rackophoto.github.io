@@ -1,0 +1,21 @@
+{
+  "meno": "PTK",
+  "zobrazit": true,
+  "poradie": 50,
+  "akcia": "Vibe Festival, Šírava",
+  "datum": "2026-07-10",
+  "fotky": [
+    "/media/ptk/ptk-001.jpg",
+    "/media/ptk/ptk-002.jpg",
+    "/media/ptk/ptk-004.jpg",
+    "/media/ptk/ptk-003.jpg"
+  ],
+  "uvod": [
+    "/media/ptk/ptk-003.jpg",
+    "/media/ptk/ptk-002.jpg"
+  ],
+  "rozlozenie": "b",
+  "orez": "dole",
+  "farba": "#1f7fc4",
+  "napis": ""
+}
