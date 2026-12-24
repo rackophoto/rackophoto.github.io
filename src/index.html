@@ -358,7 +358,7 @@ function ostra(id,css){let o=pic[id];const xl=FOTKY[id].xl&&css*(devicePixelRati
 {const c=document.createElement('canvas'),d=Math.min(2,Math.max(1,Math.round(devicePixelRatio||1)));c.width=c.height=256*d;const x=c.getContext('2d'),m=x.createImageData(c.width,c.width);
  for(let i=0;i<m.data.length;i+=4){const v=128+(Math.random()+Math.random()-1)*150;m.data[i]=m.data[i+1]=m.data[i+2]=v;m.data[i+3]=95}
  x.putImageData(m,0,0);$('grain').style.background=`url(${c.toDataURL()}) 0 0/256px`}
-let texts=[],tall=null,W=innerWidth,H=innerHeight,q=lite?.4:.8,rest=0;
+let texts=[],tall=null,W=innerWidth,H=innerHeight,q=lite?.27:.8,rest=0;
 function size(){
   rest=0;W=innerWidth;H=innerHeight;cv.width=Math.round(W*q);cv.height=Math.round(H*q);
   if(!ok)return;gl.viewport(0,0,cv.width,cv.height);
