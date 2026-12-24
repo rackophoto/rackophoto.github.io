@@ -480,7 +480,8 @@ function ostra(id,css){let o=pic[id];const xl=FOTKY[id].xl&&css*(devicePixelRati
  x.putImageData(m,0,0);$('grain').style.background=`url(${c.toDataURL()}) 0 0/256px`}
 let texts=[],tall=null,S=innerHeight,VH=1,DY=0,W=cv.clientWidth,H=cv.clientHeight,q=lite?.27:.8,rest=0;
 function size(){
-  rest=0;W=cv.clientWidth;H=cv.clientHeight;VH=Math.min(1,Math.max(.8,(ok&&$('caps').offsetHeight||H)/H));DY=(1-VH)/2;   // na mobile stred časti, ktorú vidno aj s lištou: nič sa nehýbe, keď sa lišta schovácv.width=Math.round(W*q);cv.height=Math.round(H*q);
+  rest=0;W=cv.clientWidth;H=cv.clientHeight;VH=Math.min(1,Math.max(.8,(ok&&$('caps').offsetHeight||H)/H));/* na mobile stred časti, ktorú vidno aj s lištou: nič sa nehýbe, keď sa lišta schová */DY=(1-VH)/2;
+  cv.width=Math.round(W*q);cv.height=Math.round(H*q);
   if(!ok)return;male();
   const n=W<H*.95;if(n!==tall){tall=n;napisy.forEach(x=>{gl.deleteTexture(x.tx);x.sv.remove()});napisy.clear();texty()}
 }
