@@ -3,7 +3,7 @@
 import fs from 'node:fs/promises';import path from 'node:path';import crypto from 'node:crypto';import os from 'node:os';
 import sharp from 'sharp';import exifr from 'exifr';
 const OUT='_site',CACHE='.cache/images',VER='1';
-const BASE=(process.env.BASE_PATH||'').replace(/\/$/,''),URL_=(process.env.SITE_URL||'http://localhost:8080').replace(/\/$/,'')+'/';
+const BASE=(process.env.BASE_PATH||'').replace(/\/$/,''),URL_=(process.env.SITE_URL||'http://localhost:8080').replace(/\/$/,'').replace(/^http:(?!\/\/localhost)/,'https:')+'/';
 const varuj=m=>console.log(`::warning::${m}`),json=async f=>JSON.parse(await fs.readFile(f,'utf8'));
 const html=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const slug=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
