@@ -349,7 +349,7 @@ function tex(src,mip){const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x)
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return x}
 const small=()=>Promise.all(work.flatMap(w=>w.home).map(async id=>{const im=new Image();im.src=FOTKY[id].l;await im.decode();gl.activeTexture(gl.TEXTURE6);pic[id]={s:tex(im,true),ar:FOTKY[id].w/FOTKY[id].h,go:0};}));
 async function full(id){const o=pic[id];if(!o||o.go)return;o.go=1;
-  try{const r=await fetch(`img/${id}.webp`);if(!r.ok)throw r.status;const b=await createImageBitmap(await r.blob(),{resizeWidth:Math.min(FOTKY[id].w,700),resizeQuality:'high'});gl.activeTexture(gl.TEXTURE6);o.f=tex(b,true);b.close()}
+  try{const r=await fetch(`img/${id}.webp`);if(!r.ok)throw r.status;const b=await createImageBitmap(await r.blob(),{resizeWidth:Math.min(FOTKY[id].w,700),resizeQuality:'high'});gl.activeTexture(gl.TEXTURE6);o.f=tex(b,true);b.close();rest=0}
   catch(e){console.warn('Fotka sa nenačítala',id,e);setTimeout(()=>o.go=0,4000)}}
 function ostra(id,css){let o=pic[id];const xl=FOTKY[id].xl&&css*(devicePixelRatio||1)>1560,u=`img/${id}${xl?'-xl':''}.webp`;
   if(o.u!=u){o.u=u;const im=new Image();im.alt='';im.src=u;im.decode().then(()=>{if(o.u!=u)return;o.im?.remove();o.im=im;$('pho').append(im)}).catch(()=>{if(o.u==u)setTimeout(()=>o.u='',4000)})}
@@ -360,7 +360,7 @@ function ostra(id,css){let o=pic[id];const xl=FOTKY[id].xl&&css*(devicePixelRati
  x.putImageData(m,0,0);$('grain').style.background=`url(${c.toDataURL()}) 0 0/256px`}
 let texts=[],tall=null,W=innerWidth,H=innerHeight,q=lite?.4:.8,rest=0;
 function size(){
-  W=innerWidth;H=innerHeight;cv.width=Math.round(W*q);cv.height=Math.round(H*q);
+  rest=0;W=innerWidth;H=innerHeight;cv.width=Math.round(W*q);cv.height=Math.round(H*q);
   if(!ok)return;gl.viewport(0,0,cv.width,cv.height);
   const n=W<H*.95;if(n!==tall){tall=n;const mx=gl.getParameter(gl.MAX_TEXTURE_SIZE);
     texts.forEach(x=>{if(x){gl.deleteTexture(x.tx);x.sv.remove()}});
