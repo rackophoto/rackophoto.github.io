@@ -9,7 +9,7 @@ on:
   workflow_dispatch: # adds a "Run workflow" button in the Actions tab
 
 permissions:
-  contents: read
+  contents: write # sorts newly uploaded photos into event folders
   pages: write
   id-token: write
 
@@ -28,6 +28,17 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 22
+
+      - name: Sort new photos into event folders
+        run: |
+          node scripts/uprac.mjs
+          git add -A media content
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Fotky zoradené do priečinkov podľa akcií"
+            git push || echo "::warning::Zoradenie fotiek sa neuložilo, skúsi sa znova pri ďalšom uložení."
+          fi
 
       - name: Install the image tool (sharp)
         run: npm install --no-audit --no-fund

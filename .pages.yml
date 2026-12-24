@@ -65,10 +65,10 @@ content:
         description: "Fotky z akcie bez konkrétneho interpreta: publikum, pódium, zákulisie."
         options: { multiple: true, unique: true }
       - name: uvod
-        label: Fotky na úvodnej stránke (1 až 3)
+        label: Titulné fotky (veľké fotky pri scrollovaní, 1 až 5)
         type: image
-        description: "Z prvej vznikne farebné svetlo za názvom, vyber preto farebnú. Týmito fotkami začína aj galéria akcie. Prázdne = vyberú sa samé."
-        options: { multiple: { max: 3 }, unique: true }
+        description: "Klikni na Select a otvor priečinok akcie, uvidíš všetky jej fotky. Klikaním vyberieš, ktoré chceš, a potvrdíš tlačidlom Select. Poradie zmeníš potiahnutím. Prvá dáva farbu svetlu za názvom, vyber preto farebnú. Prázdne = vyberú sa samé."
+        options: { multiple: { max: 5 }, unique: true }
       - name: poradie
         label: Poradie na webe
         type: number
@@ -89,9 +89,9 @@ content:
             - { value: "c", label: "C: menšie fotky, viac miesta" }
             - { value: "d", label: "D: výrazné, začína veľkou fotkou" }
       - name: orez
-        label: Orez širokej fotky na úvode
+        label: Orez titulnej fotky na šírku
         type: select
-        description: Týka sa len fotiek na šírku na úvodnej stránke. V galérii sú vždy celé.
+        description: Titulná fotka na šírku je cez celú obrazovku, preto sa z nej kúsok oreže. V galérii sú fotky vždy celé.
         options:
           placeholder: Zachovať spodok
           values:
@@ -126,10 +126,10 @@ content:
         required: true
         description: "Napríklad: Calin. Fotky mu pridáš v časti Akcie, na webe sa ukáže, keď bude mať aspoň jednu."
       - name: uvod
-        label: Fotky na úvodnej stránke (1 až 3)
+        label: Titulné fotky (veľké fotky pri scrollovaní, 1 až 5)
         type: image
-        description: "Z prvej vznikne farebné svetlo za menom, vyber preto farebnú. Prázdne = použijú sa jeho prvé dve."
-        options: { multiple: { max: 3 }, unique: true }
+        description: "Klikni na Select a otvor priečinok akcie, kde interpret bol. Klikaním vyberieš, ktoré chceš, a potvrdíš tlačidlom Select. Poradie zmeníš potiahnutím. Prvá dáva farbu svetlu za menom, vyber preto farebnú. Prázdne = použijú sa jeho prvé dve."
+        options: { multiple: { max: 5 }, unique: true }
       - name: poradie
         label: Poradie na webe
         type: number
@@ -155,9 +155,9 @@ content:
             - { value: "c", label: "C: menšie fotky, viac miesta" }
             - { value: "d", label: "D: výrazné, začína veľkou fotkou" }
       - name: orez
-        label: Orez širokej fotky na úvode
+        label: Orez titulnej fotky na šírku
         type: select
-        description: Týka sa len fotiek na šírku na úvodnej stránke. V galérii sú vždy celé.
+        description: Titulná fotka na šírku je cez celú obrazovku, preto sa z nej kúsok oreže. V galérii sú fotky vždy celé.
         options:
           placeholder: Zachovať spodok
           values:

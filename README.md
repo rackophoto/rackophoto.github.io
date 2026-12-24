@@ -14,11 +14,21 @@ Po každom uložení sa web sám prerobí, zvyčajne do pár minút. Priebeh vid
 2. V časti **Akcie** pridaj nový záznam a vyplň **Názov**, **Miesto** a **Dátum**. **Posledný deň** vyplň len pri viacdňovej akcii.
 3. V **Interpreti na akcii a ich fotky** pridaj položku, vyber interpreta a nahraj jeho fotky. Zopakuj pre každého.
 4. Do **Atmosféra** daj fotky bez konkrétneho interpreta: publikum, pódium, zákulisie.
-5. Vo **Fotky na úvodnej stránke** vyber 1 až 3. Z prvej vznikne farebné svetlo za názvom, preto vyber farebnú.
+5. **Titulné fotky** môžeš nechať prázdne, vyberú sa samé.
 6. **Poradie:** akcie majú čísla 10, 20, 30. Číslo 15 ju vloží medzi prvú a druhú.
 7. Ulož. Animácia, záložky, farby aj údaje z foťáka sa doplnia samy.
 
 Akcia aj interpret sa na webe ukážu, až keď majú aspoň jednu fotku.
+
+## Vybrať titulné fotky
+Sú to veľké fotky, ktoré idú na hlavnej stránke pri scrollovaní po názve akcie alebo mene interpreta.
+1. Otvor akciu (alebo interpreta) a nájdi **Titulné fotky**. Vidíš tam tie, ktoré sú na webe teraz.
+2. Klikni na **Select** a otvor priečinok akcie, napríklad `vibe-festival-2026`. Sú v ňom všetky jej fotky.
+3. Klikaním fotky označíš alebo odznačíš, najviac 5. Potvrď tlačidlom **Select**.
+4. Poradie zmeníš potiahnutím, jednu odstrániš košom. Prvá dáva farbu svetlu za názvom.
+5. Ulož.
+
+Nové fotky sa po uložení akcie samé zaradia do jej priečinka, trvá to pár minút. Dovtedy ich pri výbere nájdeš hneď na začiatku, mimo priečinkov.
 
 ## Upraviť, skryť, vymazať
 - **Zmena:** otvor záznam, uprav a ulož.

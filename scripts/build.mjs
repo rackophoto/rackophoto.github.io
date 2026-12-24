@@ -81,7 +81,7 @@ for(const a of zA){a.s=[];
   if(o.length+bez.length)a.s.push({f:uniq([...o,...bez])})}
 /* spoločný tvar pre akciu aj interpreta. g = skupiny fotiek (záložky): pri akcii interpreti, pri interpretovi akcie */
 async function karta(s,meno,poradie,skup,x){
-  let f=uniq(skup.flatMap(g=>g.f)),home=await idcka(pole(s.uvod).slice(0,3));if(!f.length)return null;
+  let f=uniq(skup.flatMap(g=>g.f)),home=await idcka(pole(s.uvod).slice(0,5));if(!f.length)return null;
   if(!home.length)home=uniq([...skup.map(g=>g.f[0]),...f]).slice(0,2);
   if(meno=='nazov')f=uniq([...home.filter(id=>f.includes(id)),...f]);   // celá akcia začína fotkami z úvodu
   const[a,b]=farby(s.farba,HUE[home[0]]);
