@@ -42,22 +42,25 @@ content:
         type: object
         description: "Jedna položka = jeden interpret. Fotky sa samé ukážu pri akcii aj pri interpretovi, nahrávaš ich len raz. Poradie položiek = poradie na webe."
         list:
-          collapsible: { collapsed: true, summary: "{index}. {interpret}" }
+          collapsible: { collapsed: true, summary: "{index}. {interpret}{novy}" }
         fields:
           - name: interpret
             label: Interpret
             type: reference
-            required: true
-            description: "Ak tu ešte nie je, najprv ho pridaj v časti Interpreti."
+            description: "Vyber zo zoznamu. Ak tam ešte nie je, nechaj prázdne a napíš jeho meno nižšie."
             options:
               collection: interpreti
               value: "{basename}"
               label: "{fields.meno}"
               search: fields.meno
+          - name: novy
+            label: Nový interpret (len ak ešte nie je v zozname)
+            type: string
+            description: "Napíš jeho meno, napríklad: Calin. Po uložení sa sám vytvorí aj v časti Interpreti, prepojený s týmito fotkami."
           - name: fotky
             label: Fotky interpreta z tejto akcie
             type: image
-            description: "Môžeš nahrať viac naraz. JPG s dlhšou stranou okolo 2500 px. Poradie tu = poradie na webe."
+            description: "Ak si ich už nahral pri interpretovi (Fotky bez akcie), nechaj prázdne, presunú sa sem samé. Môžeš nahrať viac naraz. JPG s dlhšou stranou okolo 2500 px. Poradie tu = poradie na webe."
             options: { multiple: true, unique: true }
       - name: ostatne
         label: Atmosféra (nepovinné)
@@ -124,7 +127,7 @@ content:
         label: Meno interpreta
         type: string
         required: true
-        description: "Napríklad: Calin. Fotky mu pridáš v časti Akcie, na webe sa ukáže, keď bude mať aspoň jednu."
+        description: "Napríklad: Calin. Na webe sa ukáže, keď bude mať aspoň jednu fotku, tu alebo pri akcii."
       - name: uvod
         label: Titulné fotky (veľké fotky pri scrollovaní, 1 až 5)
         type: image
@@ -140,9 +143,9 @@ content:
         default: true
         description: Vypni, ak chceš interpreta skryť všade, aj pri akciách.
       - name: ostatne
-        label: Fotky mimo akcií (nepovinné)
+        label: Fotky bez akcie (nepovinné)
         type: image
-        description: "Len fotky, ktoré nie sú z akcie, napríklad portréty. Koncertné fotky patria do časti Akcie."
+        description: "Sem môžeš fotky nahrať, kým akcia ešte neexistuje. Keď potom interpreta pridáš k akcii a jeho fotky tam necháš prázdne, presunú sa k nej tieto. Môžu tu ostať aj fotky, ktoré k žiadnej akcii nepatria, napríklad portréty."
         options: { multiple: true, unique: true }
       - name: rozlozenie
         label: Rozloženie fotiek

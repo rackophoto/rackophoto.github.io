@@ -10,15 +10,18 @@ Po každom uložení sa web sám prerobí, zvyčajne do pár minút. Priebeh vid
 - **Interpreti:** zoznam mien. Fotky sa k nim doplnia samé z akcií, nikdy ich nenahrávaš dvakrát.
 
 ## Pridať akciu
-1. Ak na akcii bol niekto nový, najprv ho pridaj v časti **Interpreti**. Stačí meno.
-2. V časti **Akcie** pridaj nový záznam a vyplň **Názov**, **Miesto** a **Dátum**. **Posledný deň** vyplň len pri viacdňovej akcii.
-3. V **Interpreti na akcii a ich fotky** pridaj položku, vyber interpreta a nahraj jeho fotky. Zopakuj pre každého.
+1. V časti **Akcie** pridaj nový záznam a vyplň **Názov**, **Miesto** a **Dátum**. **Posledný deň** vyplň len pri viacdňovej akcii.
+2. V **Interpreti na akcii a ich fotky** pridaj položku, vyber interpreta a nahraj jeho fotky. Zopakuj pre každého.
+3. Ak interpret v zozname ešte nie je, napíš jeho meno do **Nový interpret**. Po uložení sa sám vytvorí aj v časti **Interpreti**.
 4. Do **Atmosféra** daj fotky bez konkrétneho interpreta: publikum, pódium, zákulisie.
 5. **Titulné fotky** môžeš nechať prázdne, vyberú sa samé.
 6. **Poradie:** akcie majú čísla 10, 20, 30. Číslo 15 ju vloží medzi prvú a druhú.
 7. Ulož. Animácia, záložky, farby aj údaje z foťáka sa doplnia samy.
 
 Akcia aj interpret sa na webe ukážu, až keď majú aspoň jednu fotku.
+
+## Začať interpretom
+Fotky môžeš nahrať aj najprv k interpretovi, do **Fotky bez akcie**. Keď ho potom pridáš k akcii a jeho fotky tam necháš prázdne, presunú sa k nej samé. Nikdy ich nenahrávaš dvakrát.
 
 ## Vybrať titulné fotky
 Sú to veľké fotky, ktoré idú na hlavnej stránke pri scrollovaní po názve akcie alebo mene interpreta.
