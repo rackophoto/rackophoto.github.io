@@ -33,16 +33,15 @@ main,footer{position:relative}
 </style>
 </head>
 <body>
-<!-- Vrstvy zdola: #gl rozmazané svetlo, #txt ostré nápisy, #grain zrno stálej veľkosti, #pho ostré fotky -->
+<!-- Vrstvy zdola: #gl rozmazané svetlo so zrnom stálej veľkosti, #txt ostré nápisy, #pho ostré fotky -->
 <canvas id="gl" aria-hidden="true"></canvas>
-<div id="txt" class="lay" aria-hidden="true"></div><div id="grain" aria-hidden="true"></div><div id="pho" class="lay" aria-hidden="true"></div>
+<div id="txt" class="lay" aria-hidden="true"></div><div id="pho" class="lay" aria-hidden="true"></div>
 <style>
 .lay{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;overflow:hidden;pointer-events:none}
 .lay svg,.lay img{position:absolute;visibility:hidden;max-width:none}
 .lay svg{overflow:visible;fill:#f6f4ee;font-family:Jost,Futura,"Century Gothic",sans-serif;font-weight:600}
-#grain{position:fixed;left:-128px;top:-128px;width:calc(100% + 256px);height:calc(100vh + 256px);height:calc(100lvh + 256px);pointer-events:none;mix-blend-mode:overlay;will-change:transform}
 #pho::after{content:'';position:absolute;z-index:1;inset:0 0 auto;height:16vh;background:linear-gradient(#000a,transparent);opacity:var(--menu,1)}
-.nogl .lay,.nogl #grain{display:none}
+.nogl .lay{display:none}
 </style>
 
 <style>
@@ -474,15 +473,35 @@ async function full(id){const o=pic[id];if(!o||o.go)return;o.go=1;
 function ostra(id,css){let o=pic[id];const xl=FOTKY[id].xl&&css*(devicePixelRatio||1)>1950,u=`img/${id}${xl?'-xl':''}.webp`;
   if(o.u!=u){o.u=u;const im=new Image();im.alt='';im.src=u;im.decode().then(()=>{if(o.u!=u)return;o.im?.remove();o.im=im;$('pho').append(im)}).catch(()=>{if(o.u==u)setTimeout(()=>o.u='',4000)})}
   return o.im}
-/* zrno: jedna dlaždica šumu, vždy 1 bod = 1 bod obrazovky, len sa presúva */
-{const c=document.createElement('canvas'),d=Math.min(2,Math.max(1,Math.round(devicePixelRatio||1)));c.width=c.height=256*d;const x=c.getContext('2d'),m=x.createImageData(c.width,c.width);
- for(let i=0;i<m.data.length;i+=4){const v=128+(Math.random()+Math.random()-1)*150;m.data[i]=m.data[i+1]=m.data[i+2]=v;m.data[i+3]=95}
- x.putImageData(m,0,0);$('grain').style.background=`url(${c.toDataURL()}) 0 0/256px`}
+/* Zrno: jedna dlaždica šumu, vždy 1 bod = 1 bod obrazovky, len sa presúva. Mieša sa rovno pri poslednom kreslení v plnom rozlíšení
+   (rovnaký vzorec ako prekrytie „overlay“ s krytím 95/255), aby ho prehliadač nemusel miešať s celou stránkou. */
+const HD=Math.min(2,Math.max(1,Math.round(devicePixelRatio||1)));
+let kon=null,KU={},sum_=null,komp=null,kf=null,KM=[1,1],zx=0,zy=0;
+function zrno(){
+  const sh=(y,t)=>{const x=gl.createShader(y);gl.shaderSource(x,t);gl.compileShader(x);return x};kon=gl.createProgram();
+  gl.attachShader(kon,sh(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3:-1,gl_VertexID==2?3:-1);gl_Position=vec4(p,0,1);}'));
+  gl.attachShader(kon,sh(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;out vec4 o;uniform sampler2D C,N;uniform vec2 R;uniform ivec2 Z;
+void main(){vec3 b=texture(C,gl_FragCoord.xy/R).rgb;float n=texelFetch(N,(ivec2(gl_FragCoord.xy)+Z)&${256*HD-1},0).r;
+o=vec4(mix(b,mix(2.*b*n,1.-2.*(1.-b)*(1.-n),step(.5,b)),${(95/255).toFixed(5)}),1);}`));
+  gl.linkProgram(kon);gl.useProgram(kon);for(const k of 'CNRZ')KU[k]=gl.getUniformLocation(kon,k);gl.uniform1i(KU.C,10);gl.uniform1i(KU.N,11);
+  const n=256*HD,d=new Uint8Array(n*n);for(let i=0;i<d.length;i++)d[i]=Math.max(0,Math.min(255,128+(Math.random()+Math.random()-1)*150));
+  sum_=gl.createTexture();gl.activeTexture(gl.TEXTURE11);gl.bindTexture(gl.TEXTURE_2D,sum_);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,n,n,0,gl.RED,gl.UNSIGNED_BYTE,d);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+}
+/* rozmazaná vrstva sa počíta v zlomku rozlíšenia (q) a pri poslednom kreslení sa zväčší */
+function platno(w,h){
+  if(!kon)zrno();if(komp&&KM[0]==w&&KM[1]==h)return;KM=[w,h];if(komp)gl.deleteTexture(komp);if(!kf)kf=gl.createFramebuffer();
+  komp=gl.createTexture();gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,komp);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,kf);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,komp,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
 let texts=[],tall=null,S=innerHeight,VH=1,DY=0,W=cv.clientWidth,H=cv.clientHeight,q=lite?.27:.8,rest=0;
 function size(){
   rest=0;W=cv.clientWidth;H=cv.clientHeight;VH=Math.min(1,Math.max(.8,(ok&&$('caps').offsetHeight||H)/H));/* na mobile stred časti, ktorú vidno aj s lištou: nič sa nehýbe, keď sa lišta schová */DY=(1-VH)/2;
-  cv.width=Math.round(W*q);cv.height=Math.round(H*q);
-  if(!ok)return;male();
+  if(!ok)return;
+  const pw=Math.round(W*HD),ph=Math.round(H*HD);if(cv.width!=pw||cv.height!=ph){cv.width=pw;cv.height=ph}
+  platno(Math.round(W*q),Math.round(H*q));male();
   const n=W<H*.95;if(n!==tall){tall=n;napisy.forEach(x=>{gl.deleteTexture(x.tx);x.sv.remove()});napisy.clear();texty()}
 }
 /* nápisy k scénam; hotové si pamätá, aby bolo prepnutie medzi akciami a interpretmi okamžité */
@@ -539,14 +558,17 @@ function frame(now){
     if(raw<1){const k=Math.min(.2,raw*1.3);slow=slow*(1-k)+(raw>.034?k:0)}   // podiel pomalých snímok za poslednú chvíľu
     if(slow>.6&&T>1.5&&!lite){if(q>.4)q=Math.max(.4,q-.2);else{lite=true;q=.27;if(!build())ok=false}slow=0;size()}   // slabší stroj: svetlo v nižšom rozlíšení, potom menej vzoriek
     rest=s>0&&y==scrollY&&y==yl&&!(scenes[i].ix&&(ix.j!=ix.want||ix.amb<.6))?rest+raw:0;yl=y;
-    const paint=!(lite&&rest>1.5);if(paint)clock+=dt;               // v pokoji si procesor oddýchne
+    let paint=!(lite&&rest>1.5);if(paint)clock+=dt;               // v pokoji si procesor oddýchne
     /* ostré fotky: rovnaký obdĺžnik ako rozmazaná verzia, prelínajú sa podľa zaostrenia */
-    const vid=new Set();
+    const vid=new Set();let kryje=false;       // kryje: ostrá fotka zakrýva celú obrazovku, svetlo pod ňou netreba kresliť
     for(const[k,F]of[[i,pn],[n,pf]]){const c=scenes[k];if(!c.quad||F[1][1]<.002)continue;
       const[cx0,cy0,,ar]=F[0],full_=F[2],hp=Math.round(2*full_*H),wp=Math.round(hp*ar),im=ostra(c.ph,Math.max(hp,wp)),e=1-ss(.003,.013,F[1][2]);
       if(!im)continue;vid.add(c.ph);const st=im.style,sc=F[0][2]/full_;
       st.width=wp+'px';st.height=hp+'px';st.left=Math.round(W/2+cx0*H-wp/2)+'px';st.top=Math.round(H/2-cy0*H-hp/2)+'px';
-      st.transform=sc>1.0002?`scale(${sc})`:'none';st.opacity=F[1][1]*e;st.visibility=e>.002?'visible':'hidden';F[1][1]*=1-Math.pow(e,14)}
+      st.transform=sc>1.0002?`scale(${sc})`:'none';st.opacity=F[1][1]*e;st.visibility=e>.002?'visible':'hidden';
+      if(F[1][1]*e>.999&&wp>=W-1&&hp>=H&&parseFloat(st.top)<=0&&parseFloat(st.top)+hp>=H&&parseFloat(st.left)<=0)kryje=true;
+      F[1][1]*=1-Math.pow(e,14)}
+    cv.style.visibility=kryje?'hidden':'visible';
     for(let k=n;k<Math.min(scenes.length,n+2);k++){const c=scenes[k];if(c.quad&&pic[c.ph]&&!pic[c.ph].u){const F=frameOf(k,0,1),h=2*F[2]*H;ostra(c.ph,Math.max(h,h*F[0][3]))}}
     for(const id in pic)if(pic[id].im&&!vid.has(id))pic[id].im.style.visibility='hidden';
     /* ostré nápisy */
@@ -559,15 +581,16 @@ function frame(now){
       st.visibility=e>.002?'visible':'hidden';if(e<=.002)continue;
       st.width=wd*H+'px';st.height=wd*x.as*H+'px';st.left=W/2-ux*sc*H-wd*H/2+'px';st.top=H/2+uy*sc*H-wd*x.as*H/2+'px';
       st.transform=Math.abs(sc-1)>.0002?`scale(${sc})`:'none';st.opacity=al*e;st.maskImage=st.webkitMaskImage=mask}
-    const gr=Math.floor(now/1000*24);if(gr!=grain&&!calm){grain=gr;$('grain').style.transform=`translate(${Math.floor(Math.random()*256)-128}px,${Math.floor(Math.random()*256)-128}px)`}
+    const gr=calm?0:Math.floor(now/1000*24),ine=gr!=grain;if(ine){grain=gr;zx=Math.random()*256*HD|0;zy=Math.random()*256*HD|0}   // zrno sa mení 24-krát za sekundu
     for(let k=Math.max(0,i-1);k<Math.min(scenes.length,i+4);k++)if(scenes[k].ph&&!scenes[k].ix)full(scenes[k].ph);
     for(const id in pic){const o=pic[id];if(o.f&&!scenes.some((c,k)=>c.ph==id&&!c.ix&&k>i-5&&k<i+7)){gl.deleteTexture(o.f);o.f=null;o.go=0;o.im?.remove();o.im=null;o.u=''}} // vzdialené fotky uvoľní z pamäte
+    if(kryje)paint=false;
     if(paint){
     const a=scenes[i],b=scenes[n],any=pic[work[0].home[0]],pa=pic[a.ph]||any,pb=pic[b.ph]||any;
     [(texts[i]||texts[0]).tx,(texts[n]||texts[0]).tx,pa.f||pa.s,pb.f||pb.s,pa.s,pb.s].forEach((x,u)=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,x)});
-    for(const[pr,u,w,h,c]of[[svet,US,SM[0],SM[1],fb],[prog,U,cv.width,cv.height,null]]){
+    for(const[pr,u,w,h,c]of[[svet,US,SM[0],SM[1],fb],[prog,U,KM[0],KM[1],kf]]){
       const v3=(k,v)=>u[k]&&gl.uniform3fv(u[k],v),v4=(k,v)=>u[k]&&gl.uniform4fv(u[k],v);
-      ciel.forEach((x,k)=>{gl.activeTexture(gl.TEXTURE7+k);gl.bindTexture(gl.TEXTURE_2D,c?null:x)});
+      ciel.forEach((x,k)=>{gl.activeTexture(gl.TEXTURE7+k);gl.bindTexture(gl.TEXTURE_2D,c==fb?null:x)});
       gl.bindFramebuffer(gl.FRAMEBUFFER,c);gl.viewport(0,0,w,h);gl.useProgram(pr);
       gl.uniform2f(u.R,w,h);gl.uniform1f(u.AS,W/H);gl.uniform2f(u.M,mouse.x,mouse.y);
       gl.uniform1f(u.t,calm?4:clock);gl.uniform1f(u.f,f);gl.uniform1f(u.fr,calm?1:Math.floor(T*24)%97);
@@ -575,6 +598,8 @@ function frame(now){
       v4('P0',a.q);v4('P1',b.q);v4('X0',near[0]);v4('Y0',near[1]);v4('X1',far[0]);v4('Y1',far[1]);
       v4('Q0',pn[0]);v4('E0',pn[1]);v4('Q1',pf[0]);v4('E1',pf[1]);
       gl.drawArrays(gl.TRIANGLES,0,3)}}
+    if(!kryje&&(paint||ine)){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(kon);
+      gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,komp);gl.uniform2f(KU.R,cv.width,cv.height);gl.uniform2i(KU.Z,zx,zy);gl.drawArrays(gl.TRIANGLES,0,3)}
   }
 
   $('cue').style.opacity=1-ss(.02,.16,pi);
