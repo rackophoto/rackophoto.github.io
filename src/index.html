@@ -182,7 +182,7 @@ dialog button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 precision highp float;
 out vec4 o;
 uniform vec2 R,M;
-uniform float t,f,fr;
+uniform float t,f,fr,AS;       // AS: skutočný pomer strán plochy
 uniform vec3 A0,B0,A1,B1;
 uniform vec4 W0,W1,P0,P1;      // light mix (beams, blob, horizon, cone) and its place (x, y, angle, spread)
 uniform sampler2D T0,T1;
@@ -223,7 +223,7 @@ vec3 txt(sampler2D T,vec2 p,vec4 X,vec4 Y,out float halo){
 }
 vec3 tone(vec3 c){c=1.-exp(-c*1.75);return mix(c,c*c*(3.-2.*c),.55);}
 vec3 glow(sampler2D S,vec2 p,float ar){            // svetlo celej scény = silno rozostrená fotka
-  float as=R.x/R.y;vec2 k=as>ar?vec2(1.,ar/as):vec2(as/ar,1.);
+  float as=AS;vec2 k=as>ar?vec2(1.,ar/as):vec2(as/ar,1.);
   vec2 u=vec2(p.x/as,-p.y)*k*.72+.5+.015*vec2(sin(t*.2),cos(t*.16));vec3 s=vec3(0);
   for(int i=0;i<GLO;i++){float a=float(i)*2.39996;s+=texture(S,u+vec2(cos(a),sin(a))*sqrt((float(i)+.5)*8./float(GLO))*.035).rgb;}
   s/=float(GLO);s/=max(1.,dot(s,vec3(.3,.6,.1))*2.4);return s*mix(vec3(1),s*1.6,.6)*(.55+.9*fbm(p*1.5+vec2(t*.03,-t*.04)));
@@ -245,12 +245,12 @@ vec3 base(vec2 p,vec2 pp,vec3 A,vec3 B,vec4 W,vec4 P,sampler2D S,vec4 Q,vec4 E,o
   return c;
 }
 void main(){
-  vec2 p=(gl_FragCoord.xy-.5*R)/R.y;
-  vec2 pp=p*vec2(R.x<R.y*.95?2.5:1.,1.)+M*.03;
+  vec2 p=(gl_FragCoord.xy/R-.5)*vec2(AS,1.);
+  vec2 pp=p*vec2(AS<.95?2.5:1.,1.)+M*.03;
   float l0,l1,m=0.;vec3 c=base(p,pp,A0,B0,W0,P0,S0,Q0,E0,l0),fl=vec3(0);
   float wipe=E0.w;
   if(f>0.){
-    float as=R.x/R.y,d=p.x*.94+p.y*.34+(fbm(p*2.1+t*.05)-.5)*.7,e=.5*as+.95,x=mix(-e,e,f);
+    float as=AS,d=p.x*.94+p.y*.34+(fbm(p*2.1+t*.05)-.5)*.7,e=.5*as+.95,x=mix(-e,e,f);
     m=wipe>.5?smoothstep(x+.38,x-.38,d):smoothstep(.1,.9,f);
     c=mix(c,base(p,pp,A1,B1,W1,P1,S1,Q1,E1,l1),m);
     if(wipe>.5)fl=(mix(A0,A1,.5)*1.3*exp(-pow((d-x)/(.34*min(1.,as+.1)),2.))+mix(B0,B1,m)*exp(-pow((d-x)/(.17*min(1.,as)),2.))*.5)*sin(3.14159*f);
@@ -320,7 +320,7 @@ if(gl){
   gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,$('fs').textContent.trim().replace('#version 300 es',m=>m+'\n'+Object.entries(lite?{OCT:2,TXT:8,TLOD:'2.',HAL:4,GLO:4,FOT:10,FLOD:'2.1'}:{OCT:4,TXT:20,TLOD:'3.2',HAL:10,GLO:8,FOT:26,FLOD:'3.4'}).map(([k,v])=>`#define ${k} ${v}`).join('\n'))));
   gl.linkProgram(pr);ok=gl.getProgramParameter(pr,gl.LINK_STATUS);
   if(ok){gl.useProgram(pr);gl.bindVertexArray(gl.createVertexArray());
-    for(const n of 'R M t f fr A0 B0 A1 B1 W0 W1 P0 P1 T0 T1 X0 X1 Y0 Y1 I0 I1 S0 S1 Q0 Q1 E0 E1'.split(' '))U[n]=gl.getUniformLocation(pr,n);
+    for(const n of 'R M t f fr AS A0 B0 A1 B1 W0 W1 P0 P1 T0 T1 X0 X1 Y0 Y1 I0 I1 S0 S1 Q0 Q1 E0 E1'.split(' '))U[n]=gl.getUniformLocation(pr,n);
     ['T0','T1','I0','I1','S0','S1'].forEach((n,i)=>gl.uniform1i(U[n],i));}
 }
 if(!ok)document.documentElement.classList.add('nogl');else {$('praca').style.height=len*100+100+'vh';$('serie').style.marginTop='-50vh'}
@@ -358,9 +358,9 @@ function ostra(id,css){let o=pic[id];const xl=FOTKY[id].xl&&css*(devicePixelRati
 {const c=document.createElement('canvas'),d=Math.min(2,Math.max(1,Math.round(devicePixelRatio||1)));c.width=c.height=256*d;const x=c.getContext('2d'),m=x.createImageData(c.width,c.width);
  for(let i=0;i<m.data.length;i+=4){const v=128+(Math.random()+Math.random()-1)*150;m.data[i]=m.data[i+1]=m.data[i+2]=v;m.data[i+3]=95}
  x.putImageData(m,0,0);$('grain').style.background=`url(${c.toDataURL()}) 0 0/256px`}
-let texts=[],tall=null,W=innerWidth,H=innerHeight,q=lite?.27:.8,rest=0;
+let texts=[],tall=null,W=cv.clientWidth,H=cv.clientHeight,q=lite?.27:.8,rest=0;
 function size(){
-  rest=0;W=innerWidth;H=innerHeight;cv.width=Math.round(W*q);cv.height=Math.round(H*q);
+  rest=0;W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*q);cv.height=Math.round(H*q);
   if(!ok)return;gl.viewport(0,0,cv.width,cv.height);
   const n=W<H*.95;if(n!==tall){tall=n;const mx=gl.getParameter(gl.MAX_TEXTURE_SIZE);
     texts.forEach(x=>{if(x){gl.deleteTexture(x.tx);x.sv.remove()}});
@@ -435,7 +435,7 @@ function frame(now){
     for(let k=Math.max(0,i-1);k<Math.min(scenes.length,i+4);k++)if(scenes[k].ph&&!scenes[k].ix)full(scenes[k].ph);
     for(const id in pic){const o=pic[id];if(o.f&&!scenes.some((c,k)=>c.ph==id&&!c.ix&&k>i-5&&k<i+7)){gl.deleteTexture(o.f);o.f=null;o.go=0}} // vzdialené fotky uvoľní z pamäte
     const a=scenes[i],b=scenes[n],v3=(u,v)=>gl.uniform3fv(U[u],v),v4=(u,v)=>gl.uniform4fv(U[u],v);
-    gl.uniform2f(U.R,cv.width,cv.height);gl.uniform2f(U.M,mouse.x,mouse.y);
+    gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1f(U.AS,W/H);gl.uniform2f(U.M,mouse.x,mouse.y);
     gl.uniform1f(U.t,calm?4:clock);gl.uniform1f(U.f,f);gl.uniform1f(U.fr,calm?1:Math.floor(T*24)%97);
     v3('A0',a.A);v3('B0',a.B);v3('A1',b.A);v3('B1',b.B);v4('W0',a.w);v4('W1',b.w);
     v4('P0',a.q);v4('P1',b.q);v4('X0',near[0]);v4('Y0',near[1]);v4('X1',far[0]);v4('Y1',far[1]);
@@ -465,7 +465,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){
     $('cur').classList.toggle('big',!!a&&!l);$('cur').classList.toggle('lab',!!l);if(l)$('cur').querySelector('b').textContent=l;});
   document.documentElement.addEventListener('pointerleave',()=>$('cur').classList.remove('on'));
 }
-addEventListener('resize',size);
+new ResizeObserver(()=>{if(cv.clientWidth!=W||cv.clientHeight!=H)size()}).observe(cv); // aj keď pribudne alebo zmizne posuvník
 
 /* séria a prehliadač fotiek */
 let cur=0,list=[],at=0;const D=$('ser'),src=(id,xl)=>`img/${id}${xl&&FOTKY[id].xl?'-xl':''}.webp`;
