@@ -39,9 +39,20 @@ Nové fotky sa po uložení akcie samé zaradia do jej priečinka, trvá to pár
 - **Vymazať:** vymaž záznam. Fotky ostanú v časti **Media**, odtiaľ ich vymažeš zvlášť. Keď vymažeš interpreta, ktorý je pri nejakej akcii, jeho fotky sa presunú do Atmosféry.
 - **Čo sa ukáže ako prvé** (akcie alebo interpreti), **texty, e-mail, Instagram:** časť **Texty a kontakt**.
 
+## Recap roka
+Samostatná časť webu pred „O mne“ s tlačidlom v menu. Je v časti **Recap roka**, každý rok má vlastný záznam.
+- **Vypnúť a zapnúť:** prepínač **Zapnutý**. Vypnutím sa nič nevymaže.
+- **Na čas:** **Ukázať od** a **Posledný deň na webe**. Po tomto dni sa skryje sám.
+- **Nový rok:** pridaj záznam, napíš **Rok** a pridaj **Zastávky**. Jedna zastávka = jedna obrazovka: fotka, veľký nápis, dátum, štítok, text a malý polaroid. Povinná je len fotka a dátum.
+- **Náhľad vypnutého recapu:** `rackophoto.sk/?recap=2027` (daj tam svoj rok). Funguje aj na staršie roky.
+- Keď je zapnutých viac rokov, na webe je len ten najnovší.
+- **Postava pred nápisom:** interpret sa z fotky vystrihne sám a nápis bude za ním. Prvé uloženie trvá o pár minút dlhšie.
+- Veľké slovo, štítok na konci a texty polaroidov môžeš nechať prázdne, doplnia sa samy.
+
 ## Odkazy na poslanie
 - `rackophoto.sk/#akcie` zoznam akcií
 - `rackophoto.sk/#interpreti` zoznam interpretov
+- `rackophoto.sk/#recap` recap roka, kým je zapnutý
 - `rackophoto.sk/#akcia-vibe-festival` konkrétna akcia, rovnako `#interpret-raphael`
 
 ## Fotky
@@ -53,7 +64,7 @@ Nové fotky sa po uložení akcie samé zaradia do jej priečinka, trvá to pár
 Každé uloženie je v histórii (**Commits**), nič sa nestratí. Pôvodný web je vo vetve `stara-verzia`.
 
 ## Pre programátora
-`src/index.html` vzhľad a animácie, `scripts/build.mjs` zostavenie, `content/` obsah, `media/` fotky, `.pages.yml` formuláre. Lokálne: `npm install && npm run build && npm run serve`.
+`src/index.html` vzhľad a animácie, `scripts/build.mjs` zostavenie, `scripts/recap.mjs` recap, `scripts/vyrez.py` výrezy postáv, `content/` obsah, `media/` fotky, `.pages.yml` formuláre. Lokálne: `npm install && npm run build && npm run serve`.
 
 ## Doména
 `rackophoto.sk` je kúpená vo WEDOS (treba ju každý rok predĺžiť). DNS záznamy: štyri A na `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` a CNAME `www` na `rackophoto.github.io`. Doména je zadaná v GitHube v **Settings > Pages**.

@@ -176,6 +176,138 @@ content:
         type: string
         description: "Len ak chceš iný nápis než meno. Znak | rozdelí riadky, napríklad: Porsche Boy | a Wen"
 
+  - name: recapy
+    label: Recap roka
+    type: collection
+    path: content/recapy
+    format: json
+    filename: "{primary}.json"
+    view:
+      primary: rok
+      fields: [rok, zobrazit, zobrazit_od, zobrazit_do]
+      sort: [rok]
+      search: [rok]
+      default: { sort: rok, order: desc }
+    fields:
+      - name: rok
+        label: Rok
+        type: string
+        required: true
+        description: "Napríklad: 2027. Z roka sa spraví nápis na začiatku (2027 RECAP) aj na konci (2028)."
+        pattern: { regex: "^20[0-9][0-9]$", message: "Napíš rok štyrmi číslicami, napríklad 2027" }
+      - name: zobrazit
+        label: Zapnutý (zobraziť na webe)
+        type: boolean
+        default: false
+        description: "Vypnutý recap na stránke nie je, ale nič sa nevymaže. Kým ho robíš, nechaj ho vypnutý a pozeraj si ho na rackophoto.sk/?recap=2027 (daj tam svoj rok). Ak je zapnutých viac, na webe je len ten najnovší."
+      - name: zobrazit_od
+        label: Ukázať od (nepovinné)
+        type: date
+        default: ""
+        description: "Do tohto dňa ostane skrytý, aj keď je zapnutý. Prázdne = hneď."
+      - name: zobrazit_do
+        label: Posledný deň na webe (nepovinné)
+        type: date
+        default: ""
+        description: "Na druhý deň sa recap aj tlačidlo v menu samé skryjú. Prázdne = ostane, kým ho nevypneš."
+      - name: uvod
+        label: Veta na začiatku
+        type: string
+        description: "Napríklad: Od klubu po O2 arénu."
+      - name: zastavky
+        label: Zastávky
+        type: object
+        description: "Jedna položka = jedna obrazovka, ideálne 5 až 10. Poradie položiek = poradie na webe, daj ich podľa dátumu. Fotky sa samé postupne zväčšujú."
+        list:
+          collapsible: { collapsed: true, summary: "{index}. {napis} {datum}" }
+        fields:
+          - name: fotka
+            label: Veľká fotka
+            type: image
+            required: true
+            description: "Vyber ju cez Select z priečinka akcie alebo nahraj novú. Zastávka bez fotky sa neukáže."
+          - name: napis
+            label: Veľký nápis
+            type: string
+            description: "Najlepšie krátky, napríklad YOLO TOUR. Keď má ďalšia zastávka ten istý nápis, ostane stáť a vymení sa len fotka. Prázdne = bez nápisu."
+          - name: datum
+            label: Dátum
+            type: date
+            required: true
+            default: ""
+          - name: kto
+            label: Malý riadok nad štítkom (nepovinné)
+            type: string
+            description: "Napríklad meno interpreta."
+          - name: stitok
+            label: Farebný štítok
+            type: string
+            description: "Pár slov, napríklad: Úplné začiatky"
+          - name: text
+            label: Text
+            type: text
+            description: "Dve až tri vety. Pri dlhšom texte ostane na mobile menej miesta na fotku."
+          - name: polaroid
+            label: Fotka na polaroide (nepovinné)
+            type: image
+            description: "Malá fotka, ktorá pristane vedľa a vyvolá sa. Na konci spadnú všetky na jednu kopu."
+          - name: polaroid_popis
+            label: Text na polaroide (nepovinné)
+            type: string
+            description: "Prázdne = dátum a čas z foťáka. Píš bez mäkčeňov, písané písmo ich nemá."
+          - name: velkost
+            label: Veľkosť veľkej fotky
+            type: select
+            options:
+              placeholder: Sama, postupne rastie
+              values:
+                - { value: cela, label: Cez celú obrazovku }
+                - { value: vyska, label: "Celá na výšku, od vrchu po spodok" }
+          - name: postava
+            label: Postava pred nápisom
+            type: boolean
+            default: false
+            description: "Interpret bude pred veľkým nápisom, nápis za ním. Zapni, keď je na fotke jeden výrazný človek. Vystrihne sa sám, prvé uloženie preto trvá o pár minút dlhšie."
+          - name: stmavit
+            label: Stmaviť vrch fotky
+            type: boolean
+            default: false
+            description: "Len pre veľmi svetlé fotky, na ktorých nevidno nápis."
+          - name: orez
+            label: Čo z fotky zachovať, keď sa oreže
+            type: select
+            description: "Oreže sa len fotka cez celú obrazovku."
+            options:
+              placeholder: Zachovať stred
+              values:
+                - { value: stred, label: Zachovať stred }
+                - { value: hore, label: Zachovať vrch }
+                - { value: dole, label: Zachovať spodok }
+                - { value: vlavo, label: Zachovať ľavú stranu }
+                - { value: vpravo, label: Zachovať pravú stranu }
+          - name: farba
+            label: Farba štítku (nepovinné)
+            type: string
+            description: "Kód farby, napríklad #ff8a3c. Prázdne = vyberie sa sama z fotky."
+      - name: koniec_slovo
+        label: "Koniec: veľké slovo"
+        type: string
+        description: "Prázdne = ĎAKUJEM"
+      - name: koniec_stitok
+        label: "Koniec: farebný štítok"
+        type: string
+        description: "Prázdne = Vidíme sa v roku a ďalší rok"
+      - name: koniec_text
+        label: "Koniec: text"
+        type: text
+      - name: koniec_fotka
+        label: "Koniec: fotka na vrchu kopy polaroidov"
+        type: image
+      - name: koniec_popis
+        label: "Koniec: text na tomto polaroide (nepovinné)"
+        type: string
+        description: "Prázdne = dátum a čas z foťáka."
+
   - name: web
     label: Texty a kontakt
     type: file

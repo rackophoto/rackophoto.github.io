@@ -1,7 +1,7 @@
 /* Poskladá web: content/ (akcie, interpreti, texty) + media/ (fotky) + src/ (vzhľad) -> _site/
    Spúšťa sa samo na GitHube po každom uložení. Ručne: npm install && npm run build */
 import fs from 'node:fs/promises';import path from 'node:path';import crypto from 'node:crypto';import os from 'node:os';
-import sharp from 'sharp';import exifr from 'exifr';
+import sharp from 'sharp';import exifr from 'exifr';import{recapy}from'./recap.mjs';
 const OUT='_site',CACHE='.cache/images',VER='2';
 const BASE=(process.env.BASE_PATH||'').replace(/\/$/,''),URL_=(process.env.SITE_URL||'http://localhost:8080').replace(/\/$/,'').replace(/^http:(?!\/\/localhost)/,'https:')+'/';
 const varuj=m=>console.log(`::warning::${m}`),json=async f=>JSON.parse(await fs.readFile(f,'utf8'));
@@ -13,6 +13,12 @@ const datum=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');return m?`${+m[3]}.
 
 await fs.rm(OUT,{recursive:true,force:true});await fs.mkdir(OUT+'/img',{recursive:true});await fs.mkdir(CACHE,{recursive:true});
 
+/* prevládajúci odtieň: farebné a svetlé body majú väčšiu váhu */
+async function odtien(buf){
+  const px=await sharp(buf,{failOn:'none'}).flatten({background:'#000'}).resize(48,48,{fit:'fill'}).raw().toBuffer(),bin=Array(24).fill(0);
+  for(let i=0;i<px.length;i+=3){const[r,g,b]=[px[i],px[i+1],px[i+2]],M=Math.max(r,g,b),d=M-Math.min(r,g,b);if(d<20)continue;
+    const u=(M==r?((g-b)/d+6)%6:M==g?(b-r)/d+2:(r-g)/d+4)/6;bin[Math.floor(u*24)%24]+=(d/M)*M/255}
+  const sum=bin.reduce((a,b)=>a+b);return sum>40?(bin.indexOf(Math.max(...bin))+.5)*15:null}
 /* ---- fotky: menšia na web, väčšia na zväčšenie, maličká rozostrená pre svetlo, údaje z foťáka, farba záblesku ---- */
 const hotove=new Map();
 async function fotka(p){
@@ -30,11 +36,7 @@ async function fotka(p){
     const l=await sharp(big.data).flatten({background:'#000'}).resize(60).blur(2.2).jpeg({quality:80}).toBuffer();
     const e=await exifr.parse(buf,{pick:['FocalLength','FNumber','ExposureTime','ISO']}).catch(()=>null)||{},t=e.ExposureTime;
     const info=[e.FocalLength&&`${Math.round(e.FocalLength)} mm`,e.FNumber&&`f/${+(+e.FNumber).toFixed(1)}`,t&&(t<1?`1/${Math.round(1/t)} s`:`${+t.toFixed(1)} s`),e.ISO&&`ISO ${e.ISO}`].filter(Boolean).join(', ');
-    /* prevládajúci odtieň: farebné a svetlé body majú väčšiu váhu */
-    const px=await sharp(big.data).flatten({background:'#000'}).resize(48,48,{fit:'fill'}).raw().toBuffer(),bin=Array(24).fill(0);
-    for(let i=0;i<px.length;i+=3){const[r,g,b]=[px[i],px[i+1],px[i+2]],M=Math.max(r,g,b),d=M-Math.min(r,g,b);if(d<20)continue;
-      const u=(M==r?((g-b)/d+6)%6:M==g?(b-r)/d+2:(r-g)/d+4)/6;bin[Math.floor(u*24)%24]+=(d/M)*M/255}
-    const sum=bin.reduce((a,b)=>a+b),hue=sum>40?(bin.indexOf(Math.max(...bin))+.5)*15:null;
+    const hue=await odtien(big.data);
     m={w,h:hh,xl:+xl,m:info,l:'data:image/jpeg;base64,'+l.toString('base64'),hue};
     await fs.writeFile(meta,JSON.stringify(m));
   }
@@ -100,13 +102,17 @@ for(const i of zI){if(i.zobrazit===false)continue;
 if(!AKCIE.length||!INTERPRETI.length){console.log('::error::Na webe by nebola žiadna akcia alebo žiadny interpret. Nechávam zverejnenú predošlú verziu.');process.exit(1)}
 const PRVE=web.prve=='interpreti'?'interpreti':'akcie';
 
+/* ---- recap roka: keby sa čokoľvek pokazilo, web sa zostaví bez neho ---- */
+const RECAPY=await recapy({OUT,CACHE,varuj,farby,odtien,slug}).catch(e=>{varuj('Recap sa nepodarilo pripraviť: '+e.message);return[]});
+
 /* ---- písmo, texty, stránky ---- */
 await fs.mkdir(OUT+'/fonts');let css='';
 for(const w of[400,500,600])for(const[s,r]of[['latin-ext','U+0100-02FF,U+1E00-1EFF,U+20A0-20CF'],['latin','U+0000-00FF,U+2000-206F,U+2122']]){
   const n=`jost-${s}-${w}-normal.woff2`;await fs.copyFile('node_modules/@fontsource/jost/files/'+n,`${OUT}/fonts/${n}`);
   css+=`@font-face{font-family:Jost;font-weight:${w};font-display:swap;src:url(${n}) format("woff2");unicode-range:${r}}\n`}
+if(RECAPY.length)await fs.copyFile('src/ruka.woff2',OUT+'/fonts/ruka.woff2');
 await fs.writeFile(OUT+'/fonts/jost.css',css);
-const data=`/* Vyrobené automaticky, neupravovať. */\nconst FOTKY=${JSON.stringify(FOTKY)};\nconst AKCIE=${JSON.stringify(AKCIE)};\nconst INTERPRETI=${JSON.stringify(INTERPRETI)};\nconst PRVE='${PRVE}';\n`;
+const data=`/* Vyrobené automaticky, neupravovať. */\nconst FOTKY=${JSON.stringify(FOTKY)};\nconst AKCIE=${JSON.stringify(AKCIE)};\nconst INTERPRETI=${JSON.stringify(INTERPRETI)};\nconst PRVE='${PRVE}';\nconst RECAPY=${JSON.stringify(RECAPY)};\n`;
 await fs.writeFile(OUT+'/data.js',data);
 const zd=pole(web.zdielanie)[0],og=(zd&&await daj(zd))||{id:(PRVE=='akcie'?AKCIE:INTERPRETI)[0].home[0]};
 await sharp(`${OUT}/img/${og.id}.webp`).resize(1200,630,{fit:'cover',position:'attention'}).jpeg({quality:84}).toFile(OUT+'/zdielanie.jpg');
