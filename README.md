@@ -43,7 +43,7 @@ Nové fotky sa po uložení akcie samé zaradia do jej priečinka, trvá to pár
 Vlastná stránka **rackophoto.sk/portfolio**. V menu nie je, odkaz pošli komu chceš. Upravuješ ju v časti **Portfólio pre organizátorov**: vyberieš akcie, ich poradie a fotky.
 
 ## Správy z kolóniek
-Kolónky v Kontakte aj v portfóliu posiela na tvoj e-mail služba formsubmit.co. Keď zmeníš e-mail v **Texty a kontakt**, pri prvej správe príde naň potvrdenie, treba kliknúť na Activate.
+Kolónky v Kontakte aj v portfóliu posiela na tvoj e-mail služba web3forms.com. Kľúč z nej je v **Texty a kontakt**, pole **Kľúč na správy z kolóniek**. Keď chceš správy na iný e-mail, vytvor si na web3forms.com nový kľúč preň a vymeň ho.
 
 ## Recap roka
 Samostatná časť webu pred „O mne“ s tlačidlom v menu. Je v časti **Recap roka**, každý rok má vlastný záznam.

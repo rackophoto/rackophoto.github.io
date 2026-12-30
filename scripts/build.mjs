@@ -131,6 +131,7 @@ await sharp(`${OUT}/img/${og.id}.webp`).resize(1200,630,{fit:'cover',position:'a
 const v={...web,instagram:String(web.instagram||'').trim().replace(/^.*instagram\.com\//i,'').replace(/^@|\/.*$/g,'')},rok=new Date().getFullYear();
 const T=Object.fromEntries(Object.entries(v).map(([k,x])=>[k,html(x)]));
 T.onas_nadpis=(T.onas_nadpis||'').replace(/ (zo|z|v|vo|na|a|s|so|k|o) /g,' $1&nbsp;');T.onas_text=(T.onas_text||'').trim().replace(/\n+/g,'<br>');
+T.spravy_kluc=(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/i.exec(web.spravy_kluc||'')||[''])[0];if(!T.spravy_kluc)varuj('Kolónky v kontakte nemajú kľúč na odosielanie, otvárajú návštevníkovi jeho e-mail');
 Object.assign(T,{email_wbr:(T.email||'').replace('@','<wbr>@'),url:URL_,obrazok:'zdielanie.jpg',rok,base:BASE,verzia:crypto.createHash('sha1').update(data).digest('hex').slice(0,8),
   zoznam:[...AKCIE,...INTERPRETI].map(s=>`<li>${html(s.n)}${s.e?', '+html(s.e):''}</li>`).join('')});
 const dopln=(s,t=T)=>s.replace(/\{\{(\w+)\}\}/g,(_,k)=>t[k]??'');T.formular=dopln(await fs.readFile('src/formular.html','utf8'));

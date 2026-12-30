@@ -1,4 +1,5 @@
-<!-- Kontakt: kolónky, spoločné pre hlavnú stránku aj portfólio. Správy posiela na e-mail služba formsubmit.co -->
+<!-- Kontakt: kolónky, spoločné pre hlavnú stránku aj portfólio. Správy posiela na e-mail služba web3forms.com, kľúč sa vypĺňa v Pages CMS (Texty a kontakt).
+     Bez kľúča sa návštevníkovi otvorí jeho vlastný e-mail s vyplnenou správou -->
 <style>
 [hidden]{display:none!important}
 .frm{margin-top:clamp(22px,3.6vh,40px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,3.6vh,38px) clamp(20px,2.6vw,48px);max-width:1080px}
@@ -34,19 +35,22 @@
 </form>
 <div class="hotovo" id="hotovo" tabindex="-1" hidden><b>Vďaka, správa je odoslaná. Ozvem sa ti.</b><button type="button" data-c>Napísať znova</button></div>
 <script>
-{const f=document.getElementById('frm'),h=document.getElementById('hotovo'),o=f.querySelector('output'),b=f.querySelector('button[type=submit]'),tp=f.querySelector('.typ'),P0=o.textContent,MAIL='{{email}}';
+{const f=document.getElementById('frm'),h=document.getElementById('hotovo'),o=f.querySelector('output'),b=f.querySelector('button[type=submit]'),tp=f.querySelector('.typ'),P0=o.textContent,MAIL='{{email}}',KLUC='{{spravy_kluc}}';
  const cisto=()=>{f.querySelectorAll('.chyba').forEach(i=>{i.classList.remove('chyba');i.removeAttribute('aria-invalid')});o.className='';o.textContent=P0};
  f.addEventListener('input',e=>{const i=e.target;if(i.name=='text'){i.style.height='auto';i.style.height=i.scrollHeight+'px'}if(o.className)cisto()});
  const dobry=k=>/^\S+@\S+\.\S{2,}$/.test(k)||/^[+\d][\d\s\/().-]*$/.test(k)&&k.replace(/\D/g,'').length>8;
  f.addEventListener('submit',async e=>{e.preventDefault();if(b.disabled)return;cisto();const d=Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,String(v).trim()]));
   const z=!d.meno?['meno','Doplň ešte svoje meno.']:!d.kontakt?['kontakt','Doplň e-mail alebo telefón, nech sa ti viem ozvať.']:!dobry(d.kontakt)?['kontakt','Skontroluj e-mail alebo telefón, niečo v ňom chýba.']:!d.typ?['typ','Vyber ešte, čo chystáš.']:!d.text?['text','Napíš ešte pár slov do správy.']:null;
   if(z){const i=z[0]=='typ'?tp.querySelector('input'):f.elements[z[0]];(z[0]=='typ'?tp:i).classList.add('chyba');i.setAttribute('aria-invalid','true');o.className='zle';o.textContent=z[1];i.focus();return}
-  if(d._honey)return;b.disabled=true;b.textContent='Odosielam…';
-  try{const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(MAIL),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},signal:AbortSignal.timeout?.(20000),
-     body:JSON.stringify({_subject:`${d.typ}: ${d.meno} (rackophoto.sk)`,_template:'table',_captcha:'false',...d.kontakt.includes('@')&&{_replyto:d.kontakt},Meno:d.meno,Kontakt:d.kontakt,'Chystá':d.typ,'Správa':d.text,'Stránka':location.pathname.includes('portfolio')?'portfólio':'hlavná stránka'})}),j=await r.json();
-   if(!r.ok||String(j.success)!='true')throw Error(j.message||r.status);
+  if(d._honey)return;const mail=`mailto:${MAIL}?subject=${encodeURIComponent(d.typ+': '+d.meno)}&body=${encodeURIComponent(d.text+'\n\n'+d.meno+', '+d.kontakt)}`,
+   odkaz=(pred,text)=>{o.textContent=pred;const a=document.createElement('a');a.textContent=text;a.dataset.c='';a.href=mail;o.append(a,'.')};
+  if(!KLUC){location.href=mail;odkaz('Otvoril sa ti e-mail s vyplnenou správou, stačí ho odoslať. Neotvoril sa? ','Skús to tu');return}
+  b.disabled=true;b.textContent='Odosielam…';
+  try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},signal:AbortSignal.timeout?.(20000),
+     body:JSON.stringify({access_key:KLUC,subject:`${d.typ}: ${d.meno} (rackophoto.sk)`,from_name:'rackophoto.sk',...d.kontakt.includes('@')&&{replyto:d.kontakt},Meno:d.meno,Kontakt:d.kontakt,'Chystá':d.typ,'Správa':d.text,'Stránka':location.pathname.includes('portfolio')?'portfólio':'hlavná stránka'})}),j=await r.json();
+   if(!r.ok||j.success!==true)throw Error(j.message||r.status);
    f.hidden=true;h.hidden=false;h.focus({preventScroll:true});h.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
-  catch(x){console.warn('Formulár:',x.message);o.className='zle';o.textContent='Správa sa neodoslala. Skús to ešte raz alebo ju ';const a=document.createElement('a');a.textContent='pošli zo svojho e-mailu';a.dataset.c='';a.href=`mailto:${MAIL}?subject=${encodeURIComponent(d.typ+': '+d.meno)}&body=${encodeURIComponent(d.text+'\n\n'+d.meno+', '+d.kontakt)}`;o.append(a,'.')}
+  catch(x){console.warn('Formulár:',x.message);o.className='zle';odkaz('Správa sa neodoslala. Skús to ešte raz alebo ju ','pošli zo svojho e-mailu')}
   b.disabled=false;b.textContent='Odoslať'});
  h.querySelector('button').onclick=()=>{h.hidden=true;f.hidden=false;f.reset();f.elements.text.style.height='';f.elements.meno.focus()}}
 </script>

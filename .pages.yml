@@ -360,7 +360,11 @@ content:
       - { name: onas_nadpis, label: "O mne: nadpis", type: string }
       - { name: onas_text, label: "O mne: text", type: text }
       - { name: kontakt_nadpis, label: "Kontakt: nadpis", type: string }
-      - { name: email, label: E-mail, type: string, description: "Sem chodia aj správy z kolóniek. Keď ho zmeníš, pri prvej správe príde na nový e-mail potvrdenie od FormSubmit, treba v ňom kliknúť na Activate." }
+      - { name: email, label: E-mail, type: string }
+      - name: spravy_kluc
+        label: Kľúč na správy z kolóniek
+        type: string
+        description: "Na web3forms.com zadaj svoj e-mail, príde ti naň kľúč (Access Key), ten vlož sem. Správy budú chodiť na e-mail, pre ktorý si kľúč vytvoril. Prázdne = návštevníkovi sa otvorí jeho e-mail s vyplnenou správou."
       - { name: instagram, label: "Instagram (len meno, napríklad racko.photo)", type: string }
       - { name: google_nazov, label: Názov stránky pre Google, type: string }
       - { name: google_popis, label: Popis stránky pre Google, type: text }
