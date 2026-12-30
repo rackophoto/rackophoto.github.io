@@ -812,10 +812,10 @@ recap=()=>{zakryte=false;if(!RP||calm)return;const kon=rc.offsetTop+rc.offsetHei
   /* nadpisy, texty */
   RKROK.forEach((s,i)=>{if(s.te){const o=ss(i-.28,i-.02,u)*(1-ss(s.po+.56,s.po+.71,u));jed(s.te,o,o>.01?`translate(-50%,-50%) translateY(${(tp+h*s.ty+(1-ss(i-.3,i,u))*PH*.07).toFixed(1)}px)`:null)}
     if(i<RN){const o=ss(i-.16,i+.05,u)*(1-ss(i+.58,i+.72,u));jed(rT[i],o,`translateY(${((1-ss(i-.16,i+.05,u))*20).toFixed(1)}px)`)}});
-  /* polaroidy: pristane aj s fotkou, spadne; na konci sa všetky zložia na kopu */
+  /* polaroidy: priletí spoza pravého okraja aj s fotkou, spadne; na konci sa všetky zložia na kopu */
   const px=G.mb?W*.5:W*.61,py=G.mb?T+(G.ct-T)*.47:PH*.5,R=G.mb?W*.15:W*.13,poc=rP.length;let n=0;
   RKROK.forEach((s,i)=>{if(!s.p)return;const j=n++,p=s.p;let x,Y,ro=p.rot,o,m=1;const f=ss(RN-.12+j*.085,RN+.16+j*.085,u);
-    if(i<RN&&u<RN-.13){const n1=ss(i+.02,i+.2,u),d=ss(i+.62,i+.95,u),full=!s.h;o=ss(i+.02,i+.05,u)*(d<1?1:0);s.pe.style.zIndex=d>0||n1<1?6:'';m=1+.45*(1-n1);x=G.mb?W-G.g-p.w*.46:W*(full?.83:.81)-(p.r>1?0:-W*.01);Y=(G.mb?(full?G.ct-p.h*.66:Math.min(tp+h-p.h*.1,G.ct-p.h*.5-20)):PH*((full?.6:.67)-(G.nz?.12:0)))+d*d*PH*1.1;ro=p.rot+(1-n1)*9+d*22}
+    if(i<RN&&u<RN-.13){const q=cl((u-i+.14)/.64),n1=1-Math.pow(1-q,2.6),d=ss(i+.62,i+.95,u),full=!s.h;o=q>0&&d<1?1:0;s.pe.style.zIndex=d>0||n1<1?6:'';m=1+.22*(1-n1);x=G.mb?W-G.g-p.w*.46:W*(full?.83:.81)-(p.r>1?0:-W*.01);Y=(G.mb?(full?G.ct-p.h*.66:Math.min(tp+h-p.h*.1,G.ct-p.h*.5-20)):PH*((full?.6:.67)-(G.nz?.12:0)))+d*d*PH*1.1;x+=(1-n1)*(W-x+Math.hypot(p.w,p.h)*.62+20);Y-=(1-n1)*PH*(G.mb?.2:.16);ro=p.rot+(1-n1)*24+d*22}
     else{s.pe.style.zIndex='';const A=j/poc*6.28+.6,z=j==poc-1?0:1;o=f>0?1:0;m=(1+.9*(1-f))*(G.mb?1.05:.98);x=px+Math.cos(A)*R*z;Y=py+Math.sin(A)*R*(G.mb?.62:.55)*z-(1-f)*PH*.95;ro=(j%2?1:-1)*(5+j*2.1)*z+(1-f)*24}
     {const pd_=ss(XK+j*.012,XK+.27+j*.012,u);Y+=pd_*pd_*PH*1.25;ro+=pd_*(j%2?16:-16);if(pd_>=1)o=0}
     jed(s.pe,o,o>.01?`translate(${(x-p.w/2).toFixed(1)}px,${(Y-p.h/2).toFixed(1)}px) rotate(${ro.toFixed(2)}deg) scale(${m.toFixed(3)})`:null)});
