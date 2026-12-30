@@ -139,6 +139,7 @@ for(const f of['index.html','404.html'])await fs.writeFile(`${OUT}/${f}`,dopln(a
 const doJs=x=>JSON.stringify(x).replace(/</g,'\\u003c');
 if(PORT){await fs.mkdir(OUT+'/portfolio');await fs.writeFile(OUT+'/portfolio/index.html',dopln(await fs.readFile('src/portfolio.html','utf8'),{...T,p_nadpis:html(PORT.nadpis),p_kontakt:html(PORT.kontakt),p_akcie:doJs(PORT.akcie),p_fotky:doJs(PORT.fotky)}));console.log(`Portfólio: ${PORT.akcie.map(a=>a.n+' '+a.r.flat().length).join(', ')}`)}
 await fs.copyFile('src/favicon.svg',OUT+'/favicon.svg');
+await fs.cp('src/mail',OUT+'/mail',{recursive:true}); /* obrázky do mailov z kolóniek, používa ich google/spravy.gs */
 await fs.writeFile(OUT+'/robots.txt',`User-agent: *\nAllow: /\nSitemap: ${URL_}sitemap.xml\n`);
 await fs.writeFile(OUT+'/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${URL_}</loc></url></urlset>\n`);
 await fs.writeFile(OUT+'/.nojekyll','');
