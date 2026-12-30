@@ -45,10 +45,14 @@ function vzhlad(s, cas) {
     '<a href="https://rackophoto.sk/" style="text-decoration:none"><img src="' + o + 'rackophoto.png" width="124" height="24" alt="RACKOPHOTO" border="0" style="display:block;color:#f3f1ec"></a>' +
     '<h1 style="margin:42px 0 0;' + f + 'font-size:40px;line-height:1.08;font-weight:600;letter-spacing:-1px;color:#f3f1ec">' + esc(s.meno) + '<br>chystá ' + esc(s.typ.toLowerCase()) + '</h1>' +
     '<p style="margin:26px 0 0;' + f + 'font-size:19px;line-height:1.5;color:#f3f1ec">' + esc(s.text).replace(/\r?\n/g, '<br>') + '</p>' +
-    '<p style="margin:38px 0 0;line-height:0"><a href="' + odkaz + '" style="' + f + 'font-size:18px;color:#f3f1ec"><img src="' + o + 'odpovedat.png" width="161" height="54" alt="Odpovedať" border="0" style="display:block"></a></p>' +
-    '<p style="margin:16px 0 0;' + f + 'font-size:18px;color:#f3f1ec"><a href="' + odkaz + '" style="color:#f3f1ec;text-decoration:underline">' + esc(s.kontakt) + '</a></p>' +
-    '<p style="margin:48px 0 0;' + f + 'font-size:14px;line-height:1.5;color:#cfcdc8">Poslané ' + s.odkial + ' <a href="https://rackophoto.sk/" style="color:#cfcdc8;text-decoration:none">rackophoto.sk</a><br>' + cas + '</p>' +
     '</td></tr></table></td></tr>' +
-    '<tr><td style="padding:0;line-height:0;font-size:0"><img src="' + o + SVETLO[s.typ] + '.jpg" width="100%" height="230" alt="" border="0" style="display:block;width:100%;height:230px"></td></tr>' +
+    /* farba leží za tlačidlom a kontaktom: obrázok je v obale bez výšky, takže text ide cez neho */
+    '<tr><td align="center" valign="top" height="286" style="height:286px;padding:0;vertical-align:top">' +
+    '<div style="max-height:0;overflow:visible;line-height:0;font-size:0"><img src="' + o + SVETLO[s.typ] + '-2.jpg" width="100%" height="286" alt="" border="0" style="display:block;width:100%;height:286px"></div>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:620px"><tr><td style="padding:38px 28px 0">' +
+    '<p style="margin:0;line-height:0"><a href="' + odkaz + '" style="' + f + 'font-size:18px;color:#f3f1ec"><img src="' + o + 'odpovedat.png" width="161" height="54" alt="Odpovedať" border="0" style="display:block"></a></p>' +
+    '<p style="margin:14px 0 0;' + f + 'font-size:18px;line-height:1.4;color:#f3f1ec"><a href="' + odkaz + '" style="color:#f3f1ec;text-decoration:underline">' + esc(s.kontakt) + '</a></p>' +
+    '<p style="margin:38px 0 0;' + f + 'font-size:14px;line-height:1.5;color:#e8e6e1">Poslané ' + s.odkial + ' <a href="https://rackophoto.sk/" style="color:#e8e6e1;text-decoration:none">rackophoto.sk</a><br>' + cas + '</p>' +
+    '</td></tr></table></td></tr>' +
     '</table></body></html>';
 }
