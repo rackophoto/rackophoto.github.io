@@ -137,7 +137,9 @@ nav{display:flex;gap:clamp(18px,2.6vw,40px)}
 a:hover>.ram{background:var(--ink);color:#000;border-color:var(--ink)}.ram:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
 @media(max-width:700px){#mrec i{display:none}#mrec .ram{padding-inline:.5em;letter-spacing:.02em}}#mrec i{font-style:normal}
 @media(max-width:480px){.srec{font-size:14.5px}.srec nav{gap:12px}}@media(max-width:400px){.srec{font-size:14px}.srec nav{gap:10px}}@media(max-width:375px){.srec{font-size:13.5px}}@media(max-width:350px){.srec #logo{display:none}.srec{justify-content:flex-end}}
-#recap{position:relative;z-index:1;height:1500vh}#recap .pin{overflow:hidden}
+#recap{position:relative;z-index:1;height:1500vh}
+/* plochy siahajú až po spodok aj vtedy, keď prehliadač v mobile schová lištu; texty sa rozložia podľa #vyska, teda podľa časti, ktorú vidno vždy */
+#recap .pin{overflow:hidden;height:100vh;height:100lvh}#vyska{position:absolute;top:0;width:0;height:100vh;height:100svh;visibility:hidden}
 #recap .ra{position:absolute;overflow:hidden;visibility:hidden}#recap .ra img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden;user-select:none}
 #recap .rt b{position:absolute;left:50%;top:0;font-weight:600;line-height:1;letter-spacing:-.025em;white-space:nowrap;visibility:hidden;text-shadow:0 0 .25em #0004}
 #recap .rs{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 62% 76% at 0 100%,#000e,#0009 45%,transparent)}
@@ -154,12 +156,12 @@ a:hover>.ram{background:var(--ink);color:#000;border-color:var(--ink)}.ram:focus
 #recap .m{font-weight:600;margin-bottom:.3em}#recap .a{display:block;width:max-content;max-width:100%;background:var(--k);color:#0b0c10;font-weight:700;font-size:1.36em;line-height:1.2;letter-spacing:-.01em;padding:.02em .3em .12em;margin-bottom:.45em}
 #recap .ig{font-weight:700;color:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 @media(max-width:700px),(max-aspect-ratio:19/20){#recap .rx{width:auto;right:var(--gut);max-width:34em}}
-#recap .pol{position:absolute;left:0;top:0;width:var(--w);background:linear-gradient(135deg,#fbf9f3,#f1eee6 60%,#e2ded3);padding:calc(var(--w)*.05) calc(var(--w)*.05) 0;visibility:hidden;box-shadow:0 12px 34px #000a;will-change:transform}
+#recap .pol{position:absolute;left:0;top:0;width:var(--w);background:linear-gradient(135deg,#fbf9f3,#f1eee6 60%,#e2ded3);padding:calc(var(--w)*.05) calc(var(--w)*.05) 0;visibility:hidden;pointer-events:none;box-shadow:0 12px 34px #000a;will-change:transform}
 #recap .pol div{position:relative;overflow:hidden}#recap .pol img{display:block;width:100%;height:auto}#recap .pol i{position:absolute;inset:0;background:linear-gradient(160deg,#efeadd,#cfd3cf)}
 #recap .pol span{display:block;text-align:center;color:#17181d;font:400 calc(var(--w)*.115)/1 "Sedgwick Ave Display",Jost,cursive;padding:.42em 0 .5em;white-space:nowrap}
 #recap.pokoj{height:auto!important;background:#000;padding:16vh var(--gut) 10vh}#recap.pokoj .krok{display:grid;gap:18px;max-width:760px;margin:0 0 12vh}#recap.pokoj .krok img{width:100%;height:auto;display:block}#recap.pokoj .tx{position:static;visibility:visible}#recap.pokoj h2{font-weight:600;font-size:clamp(34px,6.4vw,112px);line-height:1;margin-bottom:10vh}#recap.pokoj .krok>b{font-weight:600;font-size:clamp(34px,7vw,90px);line-height:1}
 </style>
-<section id="recap" aria-labelledby="rnad"><div class="pin"><div class="ra"></div><div class="rt" aria-hidden="true"></div><div class="ra rb"></div><div class="rs hr"></div><div class="rs"></div><canvas id="okno" aria-hidden="true"></canvas>
+<section id="recap" aria-labelledby="rnad"><div class="pin"><div class="ra"></div><div class="rt" aria-hidden="true"></div><div class="ra rb"></div><div class="rs hr"></div><div class="rs"></div><canvas id="okno" aria-hidden="true"></canvas><i id="vyska"></i>
 <h2 id="rnad" class="skr"></h2><p class="ru"></p>
 <div class="rd" id="rdat" aria-hidden="true"><i></i><span></span></div><div class="rx"></div><button class="ram but" id="dalej" data-c>Ďalej</button></div></section>
 
@@ -202,7 +204,7 @@ dialog button{border:0;background:none;color:inherit;font:inherit;padding:0}
 dialog button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .x{position:fixed;z-index:3;top:14px;right:var(--gut);min-height:44px;padding-inline:4px!important;font-weight:500!important;mix-blend-mode:difference}
 #shead{padding:clamp(96px,20vh,220px) var(--gut) clamp(48px,10vh,120px)}
-#shead h2{font-size:clamp(48px,11vw,190px);font-weight:600;line-height:.92;letter-spacing:-.02em;text-transform:uppercase}
+#shead h2{font-size:clamp(48px,11vw,190px);font-weight:600;line-height:1.02;letter-spacing:-.02em;text-transform:uppercase}
 #shead p{margin-top:26px;font-size:clamp(18px,1.6vw,23px);font-weight:400}
 #shead p a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 #filt{display:flex;flex-wrap:wrap;gap:4px clamp(20px,2.4vw,42px);margin-top:clamp(30px,6vh,64px)}#filt:empty{display:none}
@@ -489,12 +491,14 @@ async function texData(L){
 /* Nápis ako textúra, aby sa dal rozostriť ako objektívom */
 function type(lines,TW){
   const c=document.createElement('canvas'),x=c.getContext('2d'),F=s=>`600 ${s}px Jost,Futura,"Century Gothic",sans-serif`;
-  x.font=F(100);const mw=Math.max(...lines.map(s=>x.measureText(s).width)),fs=72*TW/mw,lh=fs*.86;
-  c.width=TW;c.height=Math.round(lh*(lines.length-1)+fs+TW*.26);
+  x.font=F(100);const mw=Math.max(...lines.map(s=>x.measureText(s).width)),fs=72*TW/mw;
+  /* riadky ďalej od seba len tam, kde by sa mäkčeň alebo dĺžeň dotýkal riadku nad ním */
+  const mt=lines.map(s=>x.measureText(s)),Y=[0];for(let i=1;i<lines.length;i++)Y.push(Y[i-1]+Math.max(fs*.86,((mt[i-1].actualBoundingBoxDescent||0)+(mt[i].actualBoundingBoxAscent||70))*fs/100+fs*.075));const vy=Y[Y.length-1];
+  c.width=TW;c.height=Math.round(vy+fs+TW*.26);
   const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox',`0 0 ${c.width} ${c.height}`);
   x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font=F(fs);x.textBaseline='alphabetic';
-  const top=c.height/2-lh*(lines.length-1)/2+fs*.35;let O=[0,0];
-  lines.forEach((s,i)=>{const w=x.measureText(s).width,l=(TW-w)/2,y=Math.round(top+i*lh);x.fillText(s,l,y);const e=document.createElementNS('http://www.w3.org/2000/svg','text');e.setAttribute('x',l);e.setAttribute('y',y);e.setAttribute('font-size',fs);e.textContent=s;sv.append(e);
+  const top=c.height/2-vy/2+fs*.35;let O=[0,0];
+  lines.forEach((s,i)=>{const w=x.measureText(s).width,l=(TW-w)/2,y=Math.round(top+Y[i]);x.fillText(s,l,y);const e=document.createElementNS('http://www.w3.org/2000/svg','text');e.setAttribute('x',l);e.setAttribute('y',y);e.setAttribute('font-size',fs);e.textContent=s;sv.append(e);
     if(i==0&&s.startsWith('RACKO')){const a=x.measureText('RACK').width,b=x.measureText('RACKO').width;O=[(l+(a+b)/2)/TW-.5,-(y-fs*.35-c.height/2)/TW];}});
   const tx=tex(c,TW,2**Math.ceil(Math.log2(c.height)));
   $('txt').append(sv);return{tx,sv,as:c.height/TW,O,cap:fs*.7/TW};
@@ -762,9 +766,9 @@ const RD=RKROK.map(k=>den(...k.d));
 RKROK.forEach((k,i)=>{if(k.te){k.po=i;while(RKROK[k.po+1]?.t==k.t&&!!RKROK[k.po+1].h==!!k.h)k.po++}});
 const dat=(e,v)=>{v=Math.round(v);if(e._v==v)return;e._v=v;const d=new Date(Date.UTC(RP.rok,0,1+v));e.firstElementChild.textContent=d.getUTCDate()+'.';e.lastElementChild.textContent=' '+MES[d.getUTCMonth()]};
 const uzke=matchMedia('(max-width:700px),(max-aspect-ratio:19/20)');let rk='',rG={},rN=-99;
-function rozmer(PH,T){const k=[W,PH,T].join();if(k==rk)return;rk=k;const mb=uzke.matches,g=parseFloat(getComputedStyle(ru).left)||20,bv=$('dalej').offsetHeight,ds=mb?Math.min(60,Math.max(34,W*.098)):Math.max(PH<540?24:34,W*.034);let mx=0;rT.forEach(e=>mx=Math.max(mx,e.offsetHeight));
+function rozmer(PH,T,FH){const k=[W,PH,T,FH].join();if(k==rk)return;rk=k;const mb=uzke.matches,g=parseFloat(getComputedStyle(ru).left)||20,bv=$('dalej').offsetHeight,ds=mb?Math.min(60,Math.max(34,W*.098)):Math.max(PH<540?24:34,W*.034);let mx=0;rT.forEach(e=>mx=Math.max(mx,e.offsetHeight));
   const nz=!mb&&PH<540,ct=nz?Math.max(T+2,PH-16-mx-ds*1.3):Math.max(PH*.36,Math.min(mb?1e9:PH*.56,PH-(mb?20:44+bv+18)-mx-ds*1.3)),top=mb?T+W*.05:T+10,bot=mb?ct-14:PH-22,A=bot-top;rG={mb,nz,g,ds,ct,cy:top+A/2,A,bv};rx.style.top=ct+ds*1.3+'px';
-  RKROK.forEach(k=>{if(k.r){k.na=k.v&&W/PH>k.r*1.15;k.H=k.h?Math.min(k.h*A,(W-2*g)/k.r):PH;k.W=k.h||k.na?k.H*k.r:W;k.X=k.na?Math.max(W*.5,g+rx.offsetWidth+W*.04+k.W/2):W/2}if(k.te)k.te.style.fontSize=Math.min(W*(mb?.84:k.sn)/k.tw,W*(mb?.3:k.h?.19:.22),PH*.42)+'px';
+  RKROK.forEach(k=>{if(k.r){k.na=k.v&&W/PH>k.r*1.15;k.H=k.h?Math.min(k.h*A,(W-2*g)/k.r):FH;k.W=k.h||k.na?k.H*k.r:W;k.X=k.na?Math.max(W*.5,g+rx.offsetWidth+W*.04+k.W/2):W/2}if(k.te)k.te.style.fontSize=Math.min(W*(mb?.84:k.sn)/k.tw,W*(mb?.3:k.h?.19:.22),PH*.42)+'px';
     if(k.p){const h=PH*(mb?.235:.42),w=(k.p.r>1?h*1.02:h*k.p.r)*1.1;k.p.w=w;k.pe.style.setProperty('--w',w.toFixed(1)+'px');k.p.h=w*.9/k.p.r+w*.05+w*.22}});
   rK.style.fontSize=Math.min(W*(mb?.88:.64)/rK.tw,PH*.4)+'px'}
 const jed=(e,o,tr)=>{e.style.opacity=o;e.style.visibility=o>.01?'visible':'hidden';if(tr!=null)e.style.transform=tr};
@@ -775,7 +779,7 @@ const okn=$('okno'),oS=new Image(),oP={};
 /* obrysy číslic a slova RECAP z písma Jost 600: [tvar, šírka, ľavý okraj] */
 const RPIS={"em":1000,"cap":700,"g":{"0":["M179 -350Q179 -403 189 -446Q199 -490 218 -522Q237 -553 263 -570Q289 -587 321 -587Q354 -587 380 -570Q406 -553 425 -522Q444 -490 454 -446Q464 -403 464 -350Q464 -297 454 -254Q444 -210 425 -178Q406 -147 380 -130Q354 -113 321 -113Q289 -113 263 -130Q237 -147 218 -178Q199 -210 189 -254Q179 -297 179 -350ZM40 -350Q40 -239 76 -158Q111 -77 174 -32Q238 12 321 12Q407 12 470 -32Q533 -77 568 -158Q603 -239 603 -350Q603 -461 568 -542Q533 -623 470 -668Q407 -712 321 -712Q238 -712 174 -668Q111 -623 76 -542Q40 -461 40 -350Z",643,40],"1":["M71 -518 239 -562V0H378V-712L71 -647Z",491,71],"2":["M20 0H583V-131H290L472 -303Q516 -343 543 -392Q570 -441 570 -497Q570 -535 554 -573Q539 -611 508 -642Q476 -674 428 -694Q381 -713 318 -713Q233 -713 174 -678Q116 -642 86 -582Q56 -522 56 -447H196Q196 -489 210 -521Q225 -553 252 -570Q278 -588 315 -588Q341 -588 361 -580Q381 -571 395 -557Q409 -543 416 -525Q423 -507 423 -488Q423 -461 413 -436Q403 -411 384 -386Q365 -361 338 -332Z",629,20],"3":["M268 -341Q347 -341 409 -362Q471 -383 507 -424Q543 -464 543 -521Q543 -574 516 -617Q489 -660 438 -686Q386 -712 313 -712Q244 -712 192 -685Q140 -658 110 -612Q81 -565 81 -505H214Q214 -544 242 -570Q271 -595 313 -595Q343 -595 362 -585Q381 -575 391 -556Q401 -537 401 -512Q401 -492 392 -474Q382 -455 365 -440Q348 -426 324 -418Q299 -410 268 -410ZM307 14Q385 14 442 -12Q500 -37 532 -83Q563 -129 563 -189Q563 -242 541 -280Q519 -317 479 -342Q439 -366 386 -377Q332 -388 268 -388V-312Q305 -312 334 -304Q362 -297 382 -283Q401 -269 411 -248Q421 -228 421 -204Q421 -171 407 -149Q393 -127 368 -116Q344 -104 311 -104Q279 -104 252 -116Q225 -129 209 -153Q193 -177 193 -211H51Q51 -166 69 -126Q87 -85 120 -54Q153 -22 200 -4Q247 14 307 14Z",597,51],"4":["M16 -129H624V-251H481L464 -236H214L379 -472V-187L367 -176V0H514V-700H417Z",662,16],"5":["M580 -226Q580 -298 550 -350Q521 -401 473 -429Q425 -457 368 -457Q337 -457 308 -452Q278 -446 252 -432L294 -576H569V-700H188L92 -306Q128 -326 160 -336Q193 -347 224 -352Q255 -356 283 -356Q321 -356 354 -342Q386 -329 406 -303Q425 -277 425 -239Q425 -200 408 -174Q391 -147 360 -133Q328 -119 283 -119Q254 -119 222 -130Q190 -142 160 -162Q131 -182 106 -207L39 -96Q68 -67 106 -42Q144 -18 194 -3Q245 12 309 12Q360 12 408 -2Q456 -16 495 -45Q534 -74 557 -119Q580 -164 580 -226Z",620,39],"6":["M190 -241Q190 -280 207 -310Q224 -341 254 -358Q283 -374 320 -374Q357 -374 386 -358Q416 -341 433 -310Q450 -280 450 -241Q450 -201 433 -172Q416 -142 386 -126Q357 -109 320 -109Q283 -109 254 -126Q224 -142 207 -172Q190 -201 190 -241ZM332 -698 120 -420Q90 -382 70 -338Q50 -293 50 -241Q50 -159 86 -102Q123 -45 184 -16Q245 14 320 14Q395 14 456 -16Q517 -45 554 -102Q590 -159 590 -241Q590 -292 572 -334Q554 -376 524 -406Q494 -436 456 -452Q417 -468 377 -468Q340 -468 314 -460Q289 -452 263 -425L289 -434L513 -698Z",640,50],"7":["M30 -566H366L85 0H239L576 -700H30Z",579,30],"8":["M78 -531Q78 -485 96 -450Q115 -416 146 -393Q178 -370 218 -358Q258 -346 301 -346Q344 -346 384 -358Q424 -370 456 -393Q487 -416 506 -450Q524 -485 524 -531Q524 -587 494 -628Q463 -669 412 -692Q362 -714 301 -714Q239 -714 188 -692Q138 -669 108 -628Q78 -587 78 -531ZM212 -517Q212 -543 224 -564Q235 -585 255 -596Q275 -607 301 -607Q327 -607 347 -596Q367 -585 378 -564Q389 -543 389 -517Q389 -490 378 -470Q366 -450 346 -438Q326 -427 301 -427Q276 -427 256 -438Q236 -450 224 -470Q212 -490 212 -517ZM53 -190Q53 -144 72 -106Q92 -69 127 -42Q162 -15 206 0Q251 14 301 14Q351 14 396 0Q440 -15 474 -42Q509 -69 529 -106Q549 -144 549 -190Q549 -243 527 -282Q505 -320 468 -345Q432 -370 388 -382Q344 -394 301 -394Q258 -394 214 -382Q170 -370 134 -345Q97 -320 75 -282Q53 -243 53 -190ZM194 -211Q194 -240 208 -264Q223 -288 248 -302Q272 -316 301 -316Q329 -316 354 -302Q378 -288 393 -264Q408 -240 408 -211Q408 -176 393 -152Q378 -129 354 -116Q329 -104 301 -104Q272 -104 248 -116Q223 -129 208 -152Q194 -176 194 -211Z",602,53],"9":["M450 -459Q450 -420 433 -390Q416 -360 386 -343Q357 -326 320 -326Q283 -326 254 -343Q224 -360 207 -390Q190 -420 190 -459Q190 -499 207 -528Q224 -558 254 -574Q283 -591 320 -591Q357 -591 386 -574Q416 -558 433 -528Q450 -499 450 -459ZM308 -2 521 -280Q550 -318 570 -362Q590 -407 590 -459Q590 -541 554 -598Q517 -655 456 -684Q395 -714 320 -714Q245 -714 184 -684Q123 -655 86 -598Q50 -541 50 -459Q50 -408 68 -366Q86 -324 116 -294Q147 -264 185 -248Q223 -232 263 -232Q300 -232 326 -240Q352 -249 377 -275L352 -266L127 -2Z",640,50],"R":["M235 -326 445 0H614L386 -326ZM76 -700V0H219V-700ZM163 -578H302Q340 -578 368 -566Q395 -553 410 -530Q425 -506 425 -473Q425 -440 410 -416Q395 -393 368 -380Q340 -368 302 -368H163V-254H311Q394 -254 452 -282Q510 -310 541 -360Q572 -411 572 -477Q572 -544 541 -594Q510 -644 452 -672Q394 -700 311 -700H163Z",620,76],"E":["M168 0H521V-121H168ZM168 -579H521V-700H168ZM168 -312H501V-431H168ZM76 -700V0H214V-700Z",586,76],"C":["M191 -350Q191 -420 222 -471Q254 -522 305 -550Q356 -577 416 -577Q466 -577 505 -564Q544 -551 576 -529Q607 -507 630 -481V-642Q587 -676 536 -695Q486 -714 409 -714Q329 -714 260 -688Q192 -662 142 -613Q91 -564 64 -498Q36 -431 36 -350Q36 -269 64 -202Q91 -136 142 -87Q192 -38 260 -12Q329 14 409 14Q486 14 536 -5Q587 -24 630 -58V-219Q607 -193 576 -171Q544 -149 505 -136Q466 -123 416 -123Q356 -123 305 -150Q254 -178 222 -230Q191 -281 191 -350Z",696,36],"A":["M173 -159H543L526 -272H190ZM356 -473 461 -230 459 -194 549 0H711L356 -741L1 0H162L254 -200L251 -232Z",711,1],"P":["M76 -700V0H219V-700ZM163 -579H302Q359 -579 392 -554Q425 -528 425 -477Q425 -427 392 -401Q359 -375 302 -375H163V-254H302Q385 -254 444 -281Q502 -308 533 -358Q564 -409 564 -477Q564 -546 533 -596Q502 -646 444 -673Q385 -700 302 -700H163Z",599,76]}};
 const slovo=t=>{let x=0,o=null;const g=[...t].map(z=>{const q=RPIS.g[z],r=[z,x];if(z=='0'&&o==null)o=x+q[2];x+=q[1]-.015*RPIS.em;return r});return{g,w:x+.015*RPIS.em,o}},OKNA={a:slovo(String(RP.rok)),b:slovo('RECAP'),c:slovo(String(RP.rok+1))};
-function okno(c,PH,k,sv,kon,cie=1){const d=Math.min(devicePixelRatio||1,1.5),w=Math.round(W*d),h=Math.round(PH*d),x=c.getContext('2d'),P=OKNA,CAP=RPIS.cap,EM=RPIS.em,mb=uzke.matches,g=rG.g||20;if(c.width!=w||c.height!=h){c.width=w;c.height=h}
+function okno(c,PH,k,sv,kon,cie=1){const d=Math.min(devicePixelRatio||1,2),w=Math.round(W*d),h=Math.round(PH*d),x=c.getContext('2d'),P=OKNA,CAP=RPIS.cap,EM=RPIS.em,mb=uzke.matches,g=rG.g||20;if(c.width!=w||c.height!=h){c.width=w;c.height=h}
   const L=kon?[['c',0,0]]:mb?[['a',0,0],['b',0,CAP*1.22]]:[['a',0,0],['b',P.a.w+EM*.24,0]],sir=Math.max(...L.map(l=>l[1]+P[l[0]].w)),vys=CAP+L[L.length-1][2];
   const f=Math.min((W-2*g)*(kon&&!mb?.62:1)/sir,PH*.5/vys),x0=kon?(W-sir*f)/2:g-EM*.03*f,y0=(kon?PH*.5:mb?PH*.4:PH*.44)-vys*f/2+CAP*f;
   /* stred priblíženia je v ľavom ťahu nuly */
@@ -786,35 +790,35 @@ function okno(c,PH,k,sv,kon,cie=1){const d=Math.min(devicePixelRatio||1,1.5),w=M
 let chodi=0;
 recap=()=>{zakryte=false;if(!RP||calm)return;const kon=rc.offsetTop+rc.offsetHeight;if(y<rc.offsetTop-3*S||y>kon+S)return;
   if(!oS.src)oS.src=RP.sv;
-  const PH=rp.offsetHeight,T=document.querySelector('header').offsetHeight+4;rozmer(PH,T);if(y<rc.offsetTop-S||y>kon)return;
-  const t=(y-rc.offsetTop)/S,u=t-RA,G=rG,E=i=>ss(i-.4,i,u),XK=RN+1.05,x2=ss(XK,XK+.4,u),zz=cl((u-XK-.55)/1.05);
+  const FH=rp.offsetHeight,PH=$('vyska').offsetHeight,T=document.querySelector('header').offsetHeight+4;rozmer(PH,T,FH);if(y<rc.offsetTop-S||y>kon)return;
+  const t=(y-rc.offsetTop)/S,u=t-RA,G=rG,E=i=>ss(i-(i?.4:.36),i,u),XK=RN+1.05,x2=ss(XK,XK+.2,u),zz=cl((u-XK-.55)/1.05);
   /* prechod dnu a von */
-  const k1=cl(t/1.3),vnu=t>0&&t<1.98,von=u>XK+.08&&zz<1,cierna=t>=1.3&&zz<=0;rp.style.background=cierna?'#000':'none';okn.style.visibility=vnu||von?'visible':'hidden';
-  if(vnu)okno(okn,PH,cl(k1*k1*(3-2*k1)),ss(.45,1.2,t)*(1-ss(1.62,1.95,t)),0);
-  else if(von){const e=zz*zz*(3-2*zz);okno(okn,PH,1-e,ss(XK+.24,XK+.5,u)*(1-ss(.12,.62,zz)),1,ss(XK+.08,XK+.36,u))}
+  const k1=cl(t/1.3),vnu=t>0&&t<1.82,von=u>XK+.38&&zz<1,cierna=t>=1.3&&zz<=0;rp.style.background=cierna?'#000':'none';okn.style.visibility=vnu||von?'visible':'hidden';
+  if(vnu)okno(okn,FH,cl(k1*k1*(3-2*k1)),ss(.45,1.2,t)*(1-ss(1.58,1.8,t)),0);
+  else if(von){const e=zz*zz*(3-2*zz);okno(okn,FH,1-e,ss(XK+.38,XK+.56,u)*(1-ss(.12,.62,zz)),1)}
   const up=ss(1.12,1.36,t)*(1-ss(1.6,1.8,t));jed(ru,up,`translateY(${(G.mb?G.ct+G.ds*1.3+(1-ss(1.12,1.36,t))*18:PH-(G.nz?16-26:44)-G.bv*(G.nz?0:1)-26-ru.offsetHeight+(1-ss(1.12,1.36,t))*18).toFixed(1)}px)`);
   /* tlačidlo: na počítači pod textom, na mobile vpravo vedľa dátumu */
-  const bo=ss(1.12,1.36,t)*(1-x2),bm=ss(1.7,2.1,t),B_=$('dalej');jed(B_,bo,`translate(${(G.mb?G.g+(W-2*G.g-B_.offsetWidth)*bm:G.nz?W-G.g-B_.offsetWidth:G.g).toFixed(1)}px,${(G.mb?G.ct+G.ds*.5-G.bv/2-(1-bm)*8:PH-(G.nz?16:44)-G.bv).toFixed(1)}px)`);
+  const bo=ss(1.12,1.36,t)*(1-x2),bm=ss(1.6,1.84,t),B_=$('dalej');jed(B_,bo,`translate(${(G.mb?G.g+(W-2*G.g-B_.offsetWidth)*bm:G.nz?W-G.g-B_.offsetWidth:G.g).toFixed(1)}px,${(G.mb?G.ct+G.ds*.5-G.bv/2-(1-bm)*8:PH-(G.nz?16:44)-G.bv).toFixed(1)}px)`);
   /* dátum beží od akcie k akcii */
-  let v=RD[0];for(let i=1;i<=RN;i++)v+=(RD[i]-RD[i-1])*E(i);dat(rdt,v);rdt.style.fontSize=G.ds+'px';jed(rdt,ss(-.32,-.02,u)*(1-x2),`translate(${G.g}px,${G.ct.toFixed(1)}px)`);
+  let v=RD[0];for(let i=1;i<=RN;i++)v+=(RD[i]-RD[i-1])*E(i);dat(rdt,v);rdt.style.fontSize=G.ds+'px';jed(rdt,ss(-.34,-.1,u)*(1-x2),`translate(${G.g}px,${G.ct.toFixed(1)}px)`);
   /* fotky sa sťahujú postupne, vždy dve zastávky dopredu */
   const nk=Math.floor(u+.4);if(nk!=rN){rN=nk;const daj=z=>{if(z.dataset.src){z.src=z.dataset.src;delete z.dataset.src}};rImg.forEach((l,i)=>{if(Math.abs(i-nk)<3)l.forEach(daj)});if(nk>RN-3)rP.forEach(e=>daj(e.querySelector('img')))}
   /* fotka */
   const k=Math.max(0,Math.min(RN,Math.floor(u+.4))),a=RKROK[Math.max(0,Math.min(RN-1,k-1))],b=RKROK[Math.min(RN-1,k)],e=E(k),r1=s=>1+.03*cl(s),za=a.h?1.03:1,zb=b.h?r1(u-k):1;
-  let w=a.W*za+(b.W*zb-a.W*za)*e,h=a.H*za+(b.H*zb-a.H*za)*e,c0=a.h?G.cy:PH/2,c1=b.h?G.cy:PH/2;if(!k){w=b.W*(.72+.28*e);h=b.H*(.72+.28*e);c0=c1}
-  const X0=k?a.X:b.X,cy=c0+(c1-c0)*e,l=X0+(b.X-X0)*e-w/2,tp=cy-h/2,vid=u>-.4&&u<RN;for(const x of[rA,rB]){x.style.visibility=vid?'visible':'hidden';x.style.left=l.toFixed(1)+'px';x.style.top=tp.toFixed(1)+'px';x.style.width=w.toFixed(1)+'px';x.style.height=h.toFixed(1)+'px'}
+  let w=a.W*za+(b.W*zb-a.W*za)*e,h=a.H*za+(b.H*zb-a.H*za)*e,c0=a.h?G.cy:FH/2,c1=b.h?G.cy:FH/2;if(!k){w=b.W*(.72+.28*e);h=b.H*(.72+.28*e);c0=c1}
+  const X0=k?a.X:b.X,cy=c0+(c1-c0)*e,l=X0+(b.X-X0)*e-w/2,tp=cy-h/2,vid=u>-.36&&u<RN;for(const x of[rA,rB]){x.style.visibility=vid?'visible':'hidden';x.style.left=l.toFixed(1)+'px';x.style.top=tp.toFixed(1)+'px';x.style.width=w.toFixed(1)+'px';x.style.height=h.toFixed(1)+'px'}
   rI.forEach((x,i)=>{const o=vid&&(i==k||i==k-1);for(const z of[x,rF[i]]){z.style.visibility=o&&!z.hidden?'visible':'hidden';if(o)z.style.clipPath=i==k?`inset(${((1-e)*100).toFixed(2)}% 0 0 0)`:`inset(0 0 ${(e*100).toFixed(2)}% 0)`}});
   const tie=(i,f)=>i<0||i>=RN?0:f(RKROK[i]),mie=f=>{const p=tie(k-1,f);return p+(tie(k,f)-p)*e};rh_.style.opacity=mie(z=>z.h?0:1);rs_.style.opacity=mie(z=>z.h||z.na?0:1);
   /* nadpisy, texty */
-  RKROK.forEach((s,i)=>{if(s.te){const o=ss(i-.3,i,u)*(1-ss(s.po+.6,s.po+.82,u));jed(s.te,o,o>.01?`translate(-50%,-50%) translateY(${(tp+h*s.ty+(1-ss(i-.3,i,u))*PH*.07).toFixed(1)}px)`:null)}
+  RKROK.forEach((s,i)=>{if(s.te){const o=ss(i-.28,i-.02,u)*(1-ss(s.po+.56,s.po+.71,u));jed(s.te,o,o>.01?`translate(-50%,-50%) translateY(${(tp+h*s.ty+(1-ss(i-.3,i,u))*PH*.07).toFixed(1)}px)`:null)}
     if(i<RN){const o=ss(i-.16,i+.05,u)*(1-ss(i+.58,i+.72,u));jed(rT[i],o,`translateY(${((1-ss(i-.16,i+.05,u))*20).toFixed(1)}px)`)}});
   /* polaroidy: pristane, vyvolá sa, spadne; na konci sa všetky zložia na kopu */
   const px=G.mb?W*.5:W*.61,py=G.mb?T+(G.ct-T)*.47:PH*.5,R=G.mb?W*.15:W*.13,poc=rP.length;let n=0;
   RKROK.forEach((s,i)=>{if(!s.p)return;const j=n++,p=s.p;let x,Y,ro=p.rot,o,m=1;const f=ss(RN-.12+j*.085,RN+.16+j*.085,u);
-    if(i<RN&&u<RN-.13){const n1=ss(i+.02,i+.2,u),d=ss(i+.62,i+.95,u),full=!s.h;o=n1*(d<1?1:0);m=1+.45*(1-n1);x=G.mb?W-G.g-p.w*.46:W*(full?.83:.81)-(p.r>1?0:-W*.01);Y=(G.mb?(full?G.ct-p.h*.66:Math.min(tp+h-p.h*.1,G.ct-p.h*.5-20)):PH*(full?.6:.67))+d*d*PH*1.1;ro=p.rot+(1-n1)*9+d*22;
+    if(i<RN&&u<RN-.13){const n1=ss(i+.02,i+.2,u),d=ss(i+.62,i+.95,u),full=!s.h;o=ss(i+.02,i+.05,u)*(d<1?1:0);s.pe.style.zIndex=d>0||n1<1?6:'';m=1+.45*(1-n1);x=G.mb?W-G.g-p.w*.46:W*(full?.83:.81)-(p.r>1?0:-W*.01);Y=(G.mb?(full?G.ct-p.h*.66:Math.min(tp+h-p.h*.1,G.ct-p.h*.5-20)):PH*((full?.6:.67)-(G.nz?.12:0)))+d*d*PH*1.1;ro=p.rot+(1-n1)*9+d*22;
       s.pe.querySelector('i').style.opacity=1-ss(i+.2,i+.52,u)}
-    else{const A=j/poc*6.28+.6,z=j==poc-1?0:1;o=f>0?1:0;m=(1+.9*(1-f))*(G.mb?1.05:.98);x=px+Math.cos(A)*R*z;Y=py+Math.sin(A)*R*(G.mb?.62:.55)*z-(1-f)*PH*.95;ro=(j%2?1:-1)*(5+j*2.1)*z+(1-f)*24;s.pe.querySelector('i').style.opacity=0}
-    {const pd_=ss(XK+j*.02,XK+.3+j*.02,u);Y+=pd_*pd_*PH*1.25;ro+=pd_*(j%2?16:-16);if(pd_>=1)o=0}
+    else{s.pe.style.zIndex='';const A=j/poc*6.28+.6,z=j==poc-1?0:1;o=f>0?1:0;m=(1+.9*(1-f))*(G.mb?1.05:.98);x=px+Math.cos(A)*R*z;Y=py+Math.sin(A)*R*(G.mb?.62:.55)*z-(1-f)*PH*.95;ro=(j%2?1:-1)*(5+j*2.1)*z+(1-f)*24;s.pe.querySelector('i').style.opacity=0}
+    {const pd_=ss(XK+j*.012,XK+.27+j*.012,u);Y+=pd_*pd_*PH*1.25;ro+=pd_*(j%2?16:-16);if(pd_>=1)o=0}
     jed(s.pe,o,o>.01?`translate(${(x-p.w/2).toFixed(1)}px,${(Y-p.h/2).toFixed(1)}px) rotate(${ro.toFixed(2)}deg) scale(${m.toFixed(3)})`:null)});
   const kz=ss(RN+.68,RN+.9,u)*(1-x2);jed(rK,kz,`translate(-50%,-50%) translate(${(px-W/2).toFixed(0)}px,${(py+(1-kz)*PH*.06).toFixed(1)}px)`);jed(rT[RN],ss(RN+.78,RN+.98,u)*(1-x2),'none');
   if(cierna&&y<=kon-S)zakryte=true};
@@ -826,7 +830,7 @@ addEventListener('touchmove',()=>{if(chodi==1)chodi=0},{passive:true});
 function chod(po,ms){const od=scrollY,z=performance.now();chodi=1;(function kr(n){if(!chodi)return;const a=cl((n-z)/ms),b=.5-Math.cos(Math.PI*a)/2;scrollTo({top:od+(po-od)*b,behavior:'instant'});if(a<1)requestAnimationFrame(kr);else chodi=0})(z)}
 if(!calm)$('dalej').onclick=()=>{if(chodi)return;const t=(scrollY-rc.offsetTop)/S,i=RZA.findIndex(z=>z>t+.06);if(i<0)return;chod(rc.offsetTop+RZA[i]*S,i==RZA.length-1?4200:i==0?1800:2300)};
 /* z menu: hocičo je práve na obrazovke, zatvorí sa do nápisu 2026 RECAP a pod ním už čaká úvod */
-pretoc=()=>{if(calm)return rc.scrollIntoView();if(chodi)return;chodi=2;oS.src=RP.sv;recap();const PH=rp.offsetHeight;rozmer(PH,document.querySelector('header').offsetHeight+4);const c=document.createElement('canvas');c.id='okno';c.className='nad';c.style.height=PH+'px';document.body.append(c);const z=performance.now();
+pretoc=()=>{if(calm)return rc.scrollIntoView();if(chodi)return;chodi=2;oS.src=RP.sv;recap();const PH=rp.offsetHeight;rozmer($('vyska').offsetHeight,document.querySelector('header').offsetHeight+4,PH);const c=document.createElement('canvas');c.id='okno';c.className='nad';c.style.height=PH+'px';document.body.append(c);const z=performance.now();
   (function kr(n){const a=cl((n-z)/2000),b=a*a*(3-2*a);okno(c,PH,b,ss(.35,.92,a),0);if(a<1)return requestAnimationFrame(kr);
     scrollTo({top:rc.offsetTop+1.5*S,behavior:'instant'});y=scrollY;setTimeout(()=>{c.remove();chodi=0},160)})(z)};
 rc.style.height=calm?'':(1+RA+RN+RO)*100+'vh';zmeraj();document.fonts.load('600 100px Jost','ĎAKUJEM').then(zmeraj,()=>{});
