@@ -43,7 +43,7 @@ Nové fotky sa po uložení akcie samé zaradia do jej priečinka, trvá to pár
 Vlastná stránka **rackophoto.sk/portfolio**. V menu nie je, odkaz pošli komu chceš. Upravuješ ju v časti **Portfólio pre organizátorov**: vyberieš akcie, ich poradie a fotky.
 
 ## Správy z kolóniek
-Kolónky v Kontakte aj v portfóliu posiela na tvoj e-mail služba web3forms.com. Kľúč z nej je v **Texty a kontakt**, pole **Kľúč na správy z kolóniek**. Keď chceš správy na iný e-mail, vytvor si na web3forms.com nový kľúč preň a vymeň ho.
+Kolónky v Kontakte aj v portfóliu posiela na racko.photo@gmail.com tvoj vlastný Google skript **RACKOPHOTO správy zo stránky** (nájdeš ho na script.google.com, keď si prihlásený cez racko.photo@gmail.com). Jeho kópia je v `google/spravy.gs`. Adresa skriptu je v **Texty a kontakt**, pole **Adresa na správy z kolóniek**. Zadarmo pošle 100 mailov denne a najviac 20 správ za hodinu, aby ťa nikto nezahltil. Skript nemaž, inak správy prestanú chodiť.
 
 ## Recap roka
 Samostatná časť webu pred „O mne“ s tlačidlom v menu. Je v časti **Recap roka**, každý rok má vlastný záznam.

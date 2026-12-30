@@ -1,11 +1,11 @@
-<!-- Kontakt: kolónky, spoločné pre hlavnú stránku aj portfólio. Správy posiela na e-mail služba web3forms.com, kľúč sa vypĺňa v Pages CMS (Texty a kontakt).
-     Bez kľúča sa návštevníkovi otvorí jeho vlastný e-mail s vyplnenou správou -->
+<!-- Kontakt: kolónky, spoločné pre hlavnú stránku aj portfólio. Správy posiela na e-mail vlastný Google skript (google/spravy.gs), jeho adresa sa vypĺňa v Pages CMS (Texty a kontakt).
+     Bez adresy sa návštevníkovi otvorí jeho vlastný e-mail s vyplnenou správou -->
 <style>
 [hidden]{display:none!important}
 .frm{margin-top:clamp(22px,3.6vh,40px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,3.6vh,38px) clamp(20px,2.6vw,48px);max-width:1080px}
 .pole{display:block}.cele{grid-column:1/-1}
 .frm .nad{display:block;font-size:17px;font-weight:500;line-height:1.3;color:var(--ink)}.frm .nad small{font-size:1em;font-weight:400;color:#a5a29b;margin-left:.4em}
-.frm :is(input[type=text],textarea){display:block;width:100%;font:400 clamp(19px,1.5vw,25px)/1.4 Jost,sans-serif;color:var(--ink);background:none;border:0;border-bottom:1.5px solid #f3f1ec80;border-radius:0;padding:9px 0 10px;outline:0;transition:border-color .25s}
+.frm :is(input[type=text],input[type=email],textarea){display:block;width:100%;font:400 clamp(19px,1.5vw,25px)/1.4 Jost,sans-serif;color:var(--ink);background:none;border:0;border-bottom:1.5px solid #f3f1ec80;border-radius:0;padding:9px 0 10px;outline:0;transition:border-color .25s}
 .frm textarea{resize:none;overflow:hidden;min-height:3.9em}
 .frm :is(input,textarea):focus{border-color:var(--ink);box-shadow:0 1.5px 0 var(--ink)}
 .frm :is(input,textarea):-webkit-autofill{-webkit-text-fill-color:var(--ink);transition:background-color 99999s}
@@ -27,7 +27,7 @@
 </style>
 <form class="frm" id="frm" novalidate>
   <label class="pole"><span class="nad">Meno</span><input type="text" name="meno" required autocomplete="name" maxlength="80" data-c></label>
-  <label class="pole"><span class="nad">E-mail alebo telefón</span><input type="text" name="kontakt" required autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" data-c></label>
+  <label class="pole"><span class="nad">E-mail</span><input type="email" name="kontakt" required autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" data-c></label>
   <fieldset class="typ cele"><legend class="nad">Čo chystáš?</legend><div><span><input type="radio" name="typ" id="typ0" value="Koncert"><label for="typ0" data-c>Koncert</label></span><span><input type="radio" name="typ" id="typ1" value="Festival"><label for="typ1" data-c>Festival</label></span><span><input type="radio" name="typ" id="typ2" value="Tour"><label for="typ2" data-c>Tour</label></span><span><input type="radio" name="typ" id="typ3" value="Niečo iné"><label for="typ3" data-c>Niečo iné</label></span></div></fieldset>
   <label class="pole cele"><span class="nad">Správa<small>kedy a kde to bude, čo potrebuješ</small></span><textarea name="text" required rows="3" maxlength="3000" data-c></textarea></label>
   <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
@@ -35,19 +35,20 @@
 </form>
 <div class="hotovo" id="hotovo" tabindex="-1" hidden><b>Vďaka, správa je odoslaná. Ozvem sa ti.</b><button type="button" data-c>Napísať znova</button></div>
 <script>
-{const f=document.getElementById('frm'),h=document.getElementById('hotovo'),o=f.querySelector('output'),b=f.querySelector('button[type=submit]'),tp=f.querySelector('.typ'),P0=o.textContent,MAIL='{{email}}',KLUC='{{spravy_kluc}}';
+{const f=document.getElementById('frm'),h=document.getElementById('hotovo'),o=f.querySelector('output'),b=f.querySelector('button[type=submit]'),tp=f.querySelector('.typ'),P0=o.textContent,MAIL='{{email}}',KAM='{{spravy_adresa}}';
  const cisto=()=>{f.querySelectorAll('.chyba').forEach(i=>{i.classList.remove('chyba');i.removeAttribute('aria-invalid')});o.className='';o.textContent=P0};
  f.addEventListener('input',e=>{const i=e.target;if(i.name=='text'){i.style.height='auto';i.style.height=i.scrollHeight+'px'}if(o.className)cisto()});
- const dobry=k=>/^\S+@\S+\.\S{2,}$/.test(k)||/^[+\d][\d\s\/().-]*$/.test(k)&&k.replace(/\D/g,'').length>8;
+ const dobry=k=>/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(k);
  f.addEventListener('submit',async e=>{e.preventDefault();if(b.disabled)return;cisto();const d=Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,String(v).trim()]));
-  const z=!d.meno?['meno','Doplň ešte svoje meno.']:!d.kontakt?['kontakt','Doplň e-mail alebo telefón, nech sa ti viem ozvať.']:!dobry(d.kontakt)?['kontakt','Skontroluj e-mail alebo telefón, niečo v ňom chýba.']:!d.typ?['typ','Vyber ešte, čo chystáš.']:!d.text?['text','Napíš ešte pár slov do správy.']:null;
+  const z=!d.meno?['meno','Doplň ešte svoje meno.']:!d.kontakt?['kontakt','Doplň svoj e-mail, nech ti viem odpovedať.']:!dobry(d.kontakt)?['kontakt','Skontroluj e-mail, niečo v ňom nesedí.']:!d.typ?['typ','Vyber ešte, čo chystáš.']:!d.text?['text','Napíš ešte pár slov do správy.']:null;
   if(z){const i=z[0]=='typ'?tp.querySelector('input'):f.elements[z[0]];(z[0]=='typ'?tp:i).classList.add('chyba');i.setAttribute('aria-invalid','true');o.className='zle';o.textContent=z[1];i.focus();return}
   if(d._honey)return;const mail=`mailto:${MAIL}?subject=${encodeURIComponent(d.typ+': '+d.meno)}&body=${encodeURIComponent(d.text+'\n\n'+d.meno+', '+d.kontakt)}`,
    odkaz=(pred,text)=>{o.textContent=pred;const a=document.createElement('a');a.textContent=text;a.dataset.c='';a.href=mail;o.append(a,'.')};
-  if(!KLUC){location.href=mail;odkaz('Otvoril sa ti e-mail s vyplnenou správou, stačí ho odoslať. Neotvoril sa? ','Skús to tu');return}
+  if(!KAM){location.href=mail;odkaz('Otvoril sa ti e-mail s vyplnenou správou, stačí ho odoslať. Neotvoril sa? ','Skús to tu');return}
   b.disabled=true;b.textContent='Odosielam…';
-  try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},signal:AbortSignal.timeout?.(20000),
-     body:JSON.stringify({access_key:KLUC,subject:`${d.typ}: ${d.meno} (rackophoto.sk)`,from_name:'rackophoto.sk',...d.kontakt.includes('@')&&{replyto:d.kontakt},Meno:d.meno,Kontakt:d.kontakt,'Chystá':d.typ,'Správa':d.text,'Stránka':location.pathname.includes('portfolio')?'portfólio':'hlavná stránka'})}),j=await r.json();
+  /* text/plain: Google skript neodpovedá na predbežnú otázku prehliadača, takto sa nepýta */
+  try{const r=await fetch(KAM,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:AbortSignal.timeout?.(30000),
+     body:JSON.stringify({...d,odkial:location.pathname.includes('portfolio')?'portfolio':'web'})}),j=await r.json();
    if(!r.ok||j.success!==true)throw Error(j.message||r.status);
    f.hidden=true;h.hidden=false;h.focus({preventScroll:true});h.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
   catch(x){console.warn('Formulár:',x.message);o.className='zle';odkaz('Správa sa neodoslala. Skús to ešte raz alebo ju ','pošli zo svojho e-mailu')}
