@@ -12,7 +12,7 @@ const pole=x=>(Array.isArray(x)?x:x?[x]:[]).filter(p=>typeof p=='string'&&p.trim
 const subory=[];
 for(const d of['akcie','interpreti','recapy'])for(const f of(await fs.readdir('content/'+d).catch(()=>[])).filter(f=>f.endsWith('.json')))
   try{subory.push({d,f:f.slice(0,-5),p:`content/${d}/${f}`,j:JSON.parse(await fs.readFile(`content/${d}/${f}`,'utf8'))})}catch{}
-try{subory.push({d:'',p:'content/web.json',j:JSON.parse(await fs.readFile('content/web.json','utf8'))})}catch{}
+for(const p of['content/web.json','content/portfolio.json'])try{subory.push({d:'',p,j:JSON.parse(await fs.readFile(p,'utf8'))})}catch{}
 const pisem=new Set(),presun=new Set();
 const umelci=subory.filter(s=>s.d=='interpreti'),akcie=subory.filter(s=>s.d=='akcie'),riadky=s=>(Array.isArray(s.j.interpreti)?s.j.interpreti:[]).filter(Boolean);
 const najdi=x=>{const v=slug(x);return v&&(umelci.find(i=>slug(i.f)==v)||umelci.find(i=>slug(i.j.meno)==v))};

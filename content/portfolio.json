@@ -1,0 +1,51 @@
+{
+  "nadpis": "Tomáš Račko, fotograf koncertov a festivalov",
+  "akcie": [
+    {
+      "akcia": "2026-11-28-o2-arena",
+      "fotky": [
+        "/media/o2-arena-2026/separ-056.jpg",
+        "/media/o2-arena-2026/separ-026.jpg",
+        "/media/o2-arena-2026/separ-012.jpg",
+        "/media/o2-arena-2026/separ-004.jpg",
+        "/media/o2-arena-2026/separ-055.jpg",
+        "/media/o2-arena-2026/separ-031.jpg",
+        "/media/o2-arena-2026/separ-041.jpg",
+        "/media/o2-arena-2026/separ-053.jpg"
+      ]
+    },
+    {
+      "akcia": "2026-07-10-vibe-festival",
+      "fotky": [
+        "/media/vibe-festival-2026/raphael-002.jpg",
+        "/media/vibe-festival-2026/ptk-003.jpg",
+        "/media/vibe-festival-2026/porsche-003.jpg",
+        "/media/vibe-festival-2026/ben-002.jpg",
+        "/media/vibe-festival-2026/raphael-007.jpg",
+        "/media/vibe-festival-2026/nik-005.jpg",
+        "/media/vibe-festival-2026/porsche-007.jpg",
+        "/media/vibe-festival-2026/raphael-004.jpg"
+      ]
+    },
+    {
+      "akcia": "2026-05-22-yolo-tour",
+      "fotky": [
+        "/media/yolo-tour-2026/shimmi-007.jpg",
+        "/media/yolo-tour-2026/shimmi-001.jpg",
+        "/media/yolo-tour-2026/shimmi-002.jpg",
+        "/media/yolo-tour-2026/shimmi-011.jpg",
+        "/media/yolo-tour-2026/shimmi-010.jpg",
+        "/media/yolo-tour-2026/shimmi-005.jpg"
+      ]
+    },
+    {
+      "akcia": "2026-08-01-hudba-zije",
+      "fotky": [
+        "/media/hudba-zije-2026/saul-002.jpg",
+        "/media/hudba-zije-2026/saul-008.jpg",
+        "/media/hudba-zije-2026/saul-001.jpg"
+      ]
+    }
+  ],
+  "kontakt_nadpis": "Robíš koncert alebo festival? Napíš mi."
+}

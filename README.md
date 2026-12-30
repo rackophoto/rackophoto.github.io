@@ -39,6 +39,12 @@ Nové fotky sa po uložení akcie samé zaradia do jej priečinka, trvá to pár
 - **Vymazať:** vymaž záznam. Fotky ostanú v časti **Media**, odtiaľ ich vymažeš zvlášť. Keď vymažeš interpreta, ktorý je pri nejakej akcii, jeho fotky sa presunú do Atmosféry.
 - **Čo sa ukáže ako prvé** (akcie alebo interpreti), **texty, e-mail, Instagram:** časť **Texty a kontakt**.
 
+## Portfólio pre organizátorov
+Vlastná stránka **rackophoto.sk/portfolio**. V menu nie je, odkaz pošli komu chceš. Upravuješ ju v časti **Portfólio pre organizátorov**: vyberieš akcie, ich poradie a fotky.
+
+## Správy z kolóniek
+Kolónky v Kontakte aj v portfóliu posiela na tvoj e-mail služba formsubmit.co. Keď zmeníš e-mail v **Texty a kontakt**, pri prvej správe príde naň potvrdenie, treba kliknúť na Activate.
+
 ## Recap roka
 Samostatná časť webu pred „O mne“ s tlačidlom v menu. Je v časti **Recap roka**, každý rok má vlastný záznam.
 - **Vypnúť a zapnúť:** prepínač **Zapnutý**. Vypnutím sa nič nevymaže.

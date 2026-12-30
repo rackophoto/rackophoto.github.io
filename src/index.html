@@ -176,15 +176,19 @@ a:hover>.ram{background:var(--ink);color:#000;border-color:var(--ink)}.ram:focus
 
 <style>
 #kontakt{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:18vh var(--gut) 8vh}
-#kontakt h2{font-size:clamp(20px,2vw,28px);font-weight:400}
-#kontakt .mail{display:inline-block;font-size:clamp(40px,7.9vw,150px);font-weight:500;line-height:1.1;letter-spacing:-.03em;margin-left:-.04em}
-#kontakt p{margin-top:28px;font-size:clamp(18px,1.6vw,23px)}#kontakt p a{display:inline-block;padding:10px 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+#kontakt .dva{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:0 clamp(32px,6vw,110px);align-items:start}
+#kontakt h2{font-size:clamp(34px,4.4vw,84px);font-weight:500;line-height:1.04;letter-spacing:-.025em;margin-bottom:clamp(22px,4vh,44px)}
+#kontakt .dva .frm,#kontakt .dva .hotovo{margin-top:0}
+@media(max-width:900px){#kontakt .dva{grid-template-columns:1fr;gap:44px}header.nadk{background:linear-gradient(#000 72%,transparent);padding-bottom:22px}}
+#kontakt .mail{display:inline-block;font-size:clamp(27px,2.7vw,52px);font-weight:500;line-height:1.1;letter-spacing:-.03em;margin-left:-.04em}
+#kontakt p{margin-top:4px;font-size:clamp(18px,1.6vw,23px)}#kontakt p a{display:inline-block;padding:10px 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
 footer{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;padding:0 var(--gut) 28px;font-size:15px;color:var(--soft)}
 </style>
 <section id="kontakt">
-  <h2>{{kontakt_nadpis}}</h2>
+  <div class="dva"><div><h2>{{kontakt_nadpis}}</h2>
   <div><a class="mail" href="mailto:{{email}}" data-c="Napísať">{{email_wbr}}</a></div>
-  <p><a href="https://www.instagram.com/{{instagram}}/" target="_blank" rel="noopener" data-c="Otvoriť">Instagram @{{instagram}}</a></p>
+  <p><a href="https://www.instagram.com/{{instagram}}/" target="_blank" rel="noopener" data-c="Otvoriť">Instagram @{{instagram}}</a></p></div>
+  <div>{{formular}}</div></div>
 </section>
 </main>
 <footer><span>© {{rok}} RACKOPHOTO</span></footer>
@@ -544,6 +548,8 @@ function texty(){const daj=(l,w)=>{const k=l.join('|')+w;if(!napisy.has(k))napis
   napisy.forEach(x=>{if(!texts.includes(x))x.sv.style.visibility='hidden'})}
 
 const hlav=document.querySelector('header');
+/* na mobile sa kolónky v kontakte posúvajú popod menu, preto má vtedy čierny podklad */
+addEventListener('scroll',()=>hlav.classList.toggle('nadk',$('kontakt').getBoundingClientRect().top<40),{passive:true});
 const mouse={x:.15,y:0,tx:.15,ty:0,seen:false};
 let clock=0,grain=-1,yl=-1,px=0,py=0,y=scrollY,t0=performance.now(),last=t0,slow=0,cx=0,cy=0;
 function frame(now){

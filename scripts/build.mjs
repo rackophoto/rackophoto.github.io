@@ -105,6 +105,18 @@ const PRVE=web.prve=='interpreti'?'interpreti':'akcie';
 /* ---- recap roka: keby sa čokoľvek pokazilo, web sa zostaví bez neho ---- */
 const RECAPY=await recapy({OUT,CACHE,varuj,farby,odtien,slug}).catch(e=>{varuj('Recap sa nepodarilo pripraviť: '+e.message);return[]});
 
+/* ---- portfólio pre organizátorov: vybrané akcie a fotky, vlastná stránka /portfolio/ ---- */
+async function portfolio(){const pf=await json('content/portfolio.json'),akcie=[],fotky={},pat=(id,l)=>{const f=FOTKY[id];if(!fotky[id]||l)fotky[id]=l?[f.w,f.h,f.l]:[f.w,f.h]};
+  for(const x of Array.isArray(pf.akcie)?pf.akcie:[]){const v=slug(path.parse(String(x?.akcia||'')).name),z=v&&zA.find(a=>slug(a.f)==v||a.k==v),a=z&&AKCIE.find(a=>a.k==z.k);if(!a){if(x?.akcia)varuj(`Portfólio: akcia „${x.akcia}“ na webe nie je, preskakujem ju`);continue}
+    let vyb=await idcka(x.fotky);if(!vyb.length)vyb=a.f.slice(0,8);const vs=a.g.flatMap((g,k)=>g.f.map(id=>[id,k])),mam=new Set(vs.map(q=>q[0]));for(const id of vyb)if(!mam.has(id))vs.push([id,-1]);
+    /* fotka na šírku má celý riadok, na výšku idú po troch */
+    const r=[];let na=[];for(const id of vyb){if(FOTKY[id].w>FOTKY[id].h)r.push([id]);else if(na.push(id)==3){r.push(na);na=[]}}
+    const posl=r.findLast(q=>q.length==3);if(na.length==1&&posl)posl.push(na[0]);else if(na.length)r.push(na);
+    vs.forEach(q=>pat(q[0]));vyb.forEach(id=>pat(id,1));
+    akcie.push({n:a.n,e:a.e,d:a.d,i:a.g.map(g=>g.n),h:vyb.map(id=>HUE[id]).find(q=>q!=null)??null,r,v:vs})}
+  return akcie.length&&{akcie,fotky,nadpis:String(pf.nadpis||'').trim()||'Tomáš Račko, fotograf koncertov a festivalov',kontakt:String(pf.kontakt_nadpis||'').trim()||String(web.kontakt_nadpis||'')}}
+const PORT=await portfolio().catch(e=>{varuj('Portfólio sa nepodarilo pripraviť: '+e.message);return null});
+
 /* ---- písmo, texty, stránky ---- */
 await fs.mkdir(OUT+'/fonts');let css='';
 for(const w of[400,500,600])for(const[s,r]of[['latin-ext','U+0100-02FF,U+1E00-1EFF,U+20A0-20CF'],['latin','U+0000-00FF,U+2000-206F,U+2122']]){
@@ -121,7 +133,10 @@ const T=Object.fromEntries(Object.entries(v).map(([k,x])=>[k,html(x)]));
 T.onas_nadpis=(T.onas_nadpis||'').replace(/ (zo|z|v|vo|na|a|s|so|k|o) /g,' $1&nbsp;');T.onas_text=(T.onas_text||'').trim().replace(/\n+/g,'<br>');
 Object.assign(T,{email_wbr:(T.email||'').replace('@','<wbr>@'),url:URL_,obrazok:'zdielanie.jpg',rok,base:BASE,verzia:crypto.createHash('sha1').update(data).digest('hex').slice(0,8),
   zoznam:[...AKCIE,...INTERPRETI].map(s=>`<li>${html(s.n)}${s.e?', '+html(s.e):''}</li>`).join('')});
-for(const f of['index.html','404.html'])await fs.writeFile(`${OUT}/${f}`,(await fs.readFile('src/'+f,'utf8')).replace(/\{\{(\w+)\}\}/g,(_,k)=>T[k]??''));
+const dopln=(s,t=T)=>s.replace(/\{\{(\w+)\}\}/g,(_,k)=>t[k]??'');T.formular=dopln(await fs.readFile('src/formular.html','utf8'));
+for(const f of['index.html','404.html'])await fs.writeFile(`${OUT}/${f}`,dopln(await fs.readFile('src/'+f,'utf8')));
+const doJs=x=>JSON.stringify(x).replace(/</g,'\\u003c');
+if(PORT){await fs.mkdir(OUT+'/portfolio');await fs.writeFile(OUT+'/portfolio/index.html',dopln(await fs.readFile('src/portfolio.html','utf8'),{...T,p_nadpis:html(PORT.nadpis),p_kontakt:html(PORT.kontakt),p_akcie:doJs(PORT.akcie),p_fotky:doJs(PORT.fotky)}));console.log(`Portfólio: ${PORT.akcie.map(a=>a.n+' '+a.r.flat().length).join(', ')}`)}
 await fs.copyFile('src/favicon.svg',OUT+'/favicon.svg');
 await fs.writeFile(OUT+'/robots.txt',`User-agent: *\nAllow: /\nSitemap: ${URL_}sitemap.xml\n`);
 await fs.writeFile(OUT+'/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${URL_}</loc></url></urlset>\n`);

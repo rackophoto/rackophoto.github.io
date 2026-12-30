@@ -308,6 +308,40 @@ content:
         type: string
         description: "Prázdne = dátum a čas z foťáka."
 
+  - name: portfolio
+    label: Portfólio pre organizátorov
+    type: file
+    path: content/portfolio.json
+    format: json
+    fields:
+      - name: nadpis
+        label: Veta pod menom
+        type: string
+        description: "Portfólio je na adrese rackophoto.sk/portfolio. V menu nie je, odkaz pošli komu chceš."
+      - name: akcie
+        label: Akcie v portfóliu
+        type: object
+        description: "Poradie položiek = poradie na stránke. Akcia, ktorú sem nepridáš, v portfóliu nebude. Stačia 3 až 6 najlepších."
+        list:
+          collapsible: { collapsed: true, summary: "{index}. {akcia}" }
+        fields:
+          - name: akcia
+            label: Akcia
+            type: reference
+            options:
+              collection: akcie
+              value: "{basename}"
+              label: "{fields.nazov}"
+              search: fields.nazov
+          - name: fotky
+            label: Vybrané fotky
+            type: image
+            description: "Vyber cez Select z priečinka akcie, ideálne 6 až 8. Fotka na šírku má celý riadok, fotky na výšku idú po troch vedľa seba, preto ich dávaj po troch. Prázdne = prvých 8 fotiek z akcie."
+            options: { multiple: true, unique: true }
+      - name: kontakt_nadpis
+        label: Text nad kolónkami
+        type: string
+
   - name: web
     label: Texty a kontakt
     type: file
@@ -325,8 +359,8 @@ content:
       - { name: veta, label: Veľká veta po úvode, type: string }
       - { name: onas_nadpis, label: "O mne: nadpis", type: string }
       - { name: onas_text, label: "O mne: text", type: text }
-      - { name: kontakt_nadpis, label: "Kontakt: text nad e-mailom", type: string }
-      - { name: email, label: E-mail, type: string }
+      - { name: kontakt_nadpis, label: "Kontakt: nadpis", type: string }
+      - { name: email, label: E-mail, type: string, description: "Sem chodia aj správy z kolóniek. Keď ho zmeníš, pri prvej správe príde na nový e-mail potvrdenie od FormSubmit, treba v ňom kliknúť na Activate." }
       - { name: instagram, label: "Instagram (len meno, napríklad racko.photo)", type: string }
       - { name: google_nazov, label: Názov stránky pre Google, type: string }
       - { name: google_popis, label: Popis stránky pre Google, type: text }
