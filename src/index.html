@@ -157,7 +157,7 @@ a:hover>.ram{background:var(--ink);color:#000;border-color:var(--ink)}.ram:focus
 #recap .ig{font-weight:700;color:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 @media(max-width:700px),(max-aspect-ratio:19/20){#recap .rx{width:auto;right:var(--gut);max-width:34em}}
 #recap .pol{position:absolute;left:0;top:0;width:var(--w);background:linear-gradient(135deg,#fbf9f3,#f1eee6 60%,#e2ded3);padding:calc(var(--w)*.05) calc(var(--w)*.05) 0;visibility:hidden;pointer-events:none;box-shadow:0 12px 34px #000a;will-change:transform}
-#recap .pol div{position:relative;overflow:hidden}#recap .pol img{display:block;width:100%;height:auto}#recap .pol i{position:absolute;inset:0;background:linear-gradient(160deg,#efeadd,#cfd3cf)}
+#recap .pol div{overflow:hidden;background:#17181d}#recap .pol img{display:block;width:100%;height:auto}
 #recap .pol span{display:block;text-align:center;color:#17181d;font:400 calc(var(--w)*.115)/1 "Sedgwick Ave Display",Jost,cursive;padding:.42em 0 .5em;white-space:nowrap}
 #recap.pokoj{height:auto!important;background:#000;padding:16vh var(--gut) 10vh}#recap.pokoj .krok{display:grid;gap:18px;max-width:760px;margin:0 0 12vh}#recap.pokoj .krok img{width:100%;height:auto;display:block}#recap.pokoj .tx{position:static;visibility:visible}#recap.pokoj h2{font-weight:600;font-size:clamp(34px,6.4vw,112px);line-height:1;margin-bottom:10vh}#recap.pokoj .krok>b{font-weight:600;font-size:clamp(34px,7vw,90px);line-height:1}
 </style>
@@ -748,7 +748,7 @@ hlav.classList.add('srec');$('mrec').querySelector('i').textContent=RP.rok+' ';$
 const rc=$('recap'),rp=rc.querySelector('.pin'),[rA,rB]=rc.querySelectorAll('.ra'),[rh_,rs_]=rc.querySelectorAll('.rs'),ru=rc.querySelector('.ru'),rdt=$('rdat'),rx=rc.querySelector('.rx'),rtt=rc.querySelector('.rt');
 const RKROK=[],rP=[],rImg=[];
 {const el=(o,h)=>{o.insertAdjacentHTML('beforeend',h);return o.lastElementChild},n=RP.z.length,male=RP.z.filter(z=>!z.c).length;let mi=0;
-  const pol=(p,j)=>{const e=el(rp,`<div class="pol"><div><img data-src="${p.f}" width="${p.w}" height="${p.h}" alt=""><i></i></div><span>${esc(p.c)}</span></div>`);okno_.before(e);rP.push(e);return{r:p.w/p.h,rot:(j%2?1:-1)*(5+j%3*.5),e}},okno_=$('okno');
+  const pol=(p,j)=>{const e=el(rp,`<div class="pol"><div><img data-src="${p.f}" width="${p.w}" height="${p.h}" alt=""></div><span>${esc(p.c)}</span></div>`);okno_.before(e);rP.push(e);return{r:p.w/p.h,rot:(j%2?1:-1)*(5+j%3*.5),e}},okno_=$('okno');
   $('rnad').textContent=RP.rok+' RECAP';ru.textContent=(RP.u?RP.u+' ':'')+'Klikaj na Ďalej alebo scrolluj.';
   RP.z.forEach((z,i)=>{const alt=esc([z.t,z.m,z.s].filter(Boolean).join(', ')||RP.rok+' RECAP'),o=z.o?` style="object-position:${z.o}"`:'',g=male>1?mi/(male-1):.5,k={r:z.r,h:z.c?0:.36+.6*Math.pow(g,.55),v:z.c==2,d:z.d,t:z.t,ty:z.c?.25:-.02+.17*g,sn:Math.min(.7,.5+.3*(n>1?i/(n-1):0))};if(!z.c)mi++;
     const a=el(rA,`<img data-src="${z.f}" alt="${alt}" decoding="async"${o}>`),b=z.v?el(rB,`<img data-src="${z.v}" alt="" decoding="async"${o}>`):el(rB,'<img alt="" hidden>');rImg.push([a,b]);
@@ -802,7 +802,7 @@ recap=()=>{zakryte=false;if(!RP||calm)return;const kon=rc.offsetTop+rc.offsetHei
   /* dátum beží od akcie k akcii */
   let v=RD[0];for(let i=1;i<=RN;i++)v+=(RD[i]-RD[i-1])*E(i);dat(rdt,v);rdt.style.fontSize=G.ds+'px';jed(rdt,ss(-.34,-.1,u)*(1-x2),`translate(${G.g}px,${G.ct.toFixed(1)}px)`);
   /* fotky sa sťahujú postupne, vždy dve zastávky dopredu */
-  const nk=Math.floor(u+.4);if(nk!=rN){rN=nk;const daj=z=>{if(z.dataset.src){z.src=z.dataset.src;delete z.dataset.src}};rImg.forEach((l,i)=>{if(Math.abs(i-nk)<3)l.forEach(daj)});if(nk>RN-3)rP.forEach(e=>daj(e.querySelector('img')))}
+  const nk=Math.floor(u+.4);if(nk!=rN){rN=nk;const daj=z=>{if(z.dataset.src){z.src=z.dataset.src;delete z.dataset.src;z.decode?.().catch(()=>{})}};rImg.forEach((l,i)=>{if(Math.abs(i-nk)<3)l.forEach(daj)});if(nk>RN-3)rP.forEach(e=>daj(e.querySelector('img')))}
   /* fotka */
   const k=Math.max(0,Math.min(RN,Math.floor(u+.4))),a=RKROK[Math.max(0,Math.min(RN-1,k-1))],b=RKROK[Math.min(RN-1,k)],e=E(k),r1=s=>1+.03*cl(s),za=a.h?1.03:1,zb=b.h?r1(u-k):1;
   let w=a.W*za+(b.W*zb-a.W*za)*e,h=a.H*za+(b.H*zb-a.H*za)*e,c0=a.h?G.cy:FH/2,c1=b.h?G.cy:FH/2;if(!k){w=b.W*(.72+.28*e);h=b.H*(.72+.28*e);c0=c1}
@@ -812,12 +812,11 @@ recap=()=>{zakryte=false;if(!RP||calm)return;const kon=rc.offsetTop+rc.offsetHei
   /* nadpisy, texty */
   RKROK.forEach((s,i)=>{if(s.te){const o=ss(i-.28,i-.02,u)*(1-ss(s.po+.56,s.po+.71,u));jed(s.te,o,o>.01?`translate(-50%,-50%) translateY(${(tp+h*s.ty+(1-ss(i-.3,i,u))*PH*.07).toFixed(1)}px)`:null)}
     if(i<RN){const o=ss(i-.16,i+.05,u)*(1-ss(i+.58,i+.72,u));jed(rT[i],o,`translateY(${((1-ss(i-.16,i+.05,u))*20).toFixed(1)}px)`)}});
-  /* polaroidy: pristane, vyvolá sa, spadne; na konci sa všetky zložia na kopu */
+  /* polaroidy: pristane aj s fotkou, spadne; na konci sa všetky zložia na kopu */
   const px=G.mb?W*.5:W*.61,py=G.mb?T+(G.ct-T)*.47:PH*.5,R=G.mb?W*.15:W*.13,poc=rP.length;let n=0;
   RKROK.forEach((s,i)=>{if(!s.p)return;const j=n++,p=s.p;let x,Y,ro=p.rot,o,m=1;const f=ss(RN-.12+j*.085,RN+.16+j*.085,u);
-    if(i<RN&&u<RN-.13){const n1=ss(i+.02,i+.2,u),d=ss(i+.62,i+.95,u),full=!s.h;o=ss(i+.02,i+.05,u)*(d<1?1:0);s.pe.style.zIndex=d>0||n1<1?6:'';m=1+.45*(1-n1);x=G.mb?W-G.g-p.w*.46:W*(full?.83:.81)-(p.r>1?0:-W*.01);Y=(G.mb?(full?G.ct-p.h*.66:Math.min(tp+h-p.h*.1,G.ct-p.h*.5-20)):PH*((full?.6:.67)-(G.nz?.12:0)))+d*d*PH*1.1;ro=p.rot+(1-n1)*9+d*22;
-      s.pe.querySelector('i').style.opacity=1-ss(i+.2,i+.52,u)}
-    else{s.pe.style.zIndex='';const A=j/poc*6.28+.6,z=j==poc-1?0:1;o=f>0?1:0;m=(1+.9*(1-f))*(G.mb?1.05:.98);x=px+Math.cos(A)*R*z;Y=py+Math.sin(A)*R*(G.mb?.62:.55)*z-(1-f)*PH*.95;ro=(j%2?1:-1)*(5+j*2.1)*z+(1-f)*24;s.pe.querySelector('i').style.opacity=0}
+    if(i<RN&&u<RN-.13){const n1=ss(i+.02,i+.2,u),d=ss(i+.62,i+.95,u),full=!s.h;o=ss(i+.02,i+.05,u)*(d<1?1:0);s.pe.style.zIndex=d>0||n1<1?6:'';m=1+.45*(1-n1);x=G.mb?W-G.g-p.w*.46:W*(full?.83:.81)-(p.r>1?0:-W*.01);Y=(G.mb?(full?G.ct-p.h*.66:Math.min(tp+h-p.h*.1,G.ct-p.h*.5-20)):PH*((full?.6:.67)-(G.nz?.12:0)))+d*d*PH*1.1;ro=p.rot+(1-n1)*9+d*22}
+    else{s.pe.style.zIndex='';const A=j/poc*6.28+.6,z=j==poc-1?0:1;o=f>0?1:0;m=(1+.9*(1-f))*(G.mb?1.05:.98);x=px+Math.cos(A)*R*z;Y=py+Math.sin(A)*R*(G.mb?.62:.55)*z-(1-f)*PH*.95;ro=(j%2?1:-1)*(5+j*2.1)*z+(1-f)*24}
     {const pd_=ss(XK+j*.012,XK+.27+j*.012,u);Y+=pd_*pd_*PH*1.25;ro+=pd_*(j%2?16:-16);if(pd_>=1)o=0}
     jed(s.pe,o,o>.01?`translate(${(x-p.w/2).toFixed(1)}px,${(Y-p.h/2).toFixed(1)}px) rotate(${ro.toFixed(2)}deg) scale(${m.toFixed(3)})`:null)});
   const kz=ss(RN+.68,RN+.9,u)*(1-x2);jed(rK,kz,`translate(-50%,-50%) translate(${(px-W/2).toFixed(0)}px,${(py+(1-kz)*PH*.06).toFixed(1)}px)`);jed(rT[RN],ss(RN+.78,RN+.98,u)*(1-x2),'none');

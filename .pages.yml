@@ -250,7 +250,7 @@ content:
           - name: polaroid
             label: Fotka na polaroide (nepovinné)
             type: image
-            description: "Malá fotka, ktorá pristane vedľa a vyvolá sa. Na konci spadnú všetky na jednu kopu."
+            description: "Malá fotka, ktorá priletí vedľa veľkej. Na konci spadnú všetky na jednu kopu."
           - name: polaroid_popis
             label: Text na polaroide (nepovinné)
             type: string
